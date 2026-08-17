@@ -8,13 +8,15 @@
 |---|---|
 | **M1** | ✅ 완료 (커밋 `49a0ccb`) — 스캐폴딩 + 4로케일 ARB + 지역 스키마 + 시드 + 스모크 UI |
 | **M2** | ✅ 완료 (커밋 `8001004`) — 실API 8단계 검증 / 시드 좌표 9곳 공공데이터 승격 / API 클라이언트 |
-| **M3** | ✅ **완료** — analyze 0 issues / test **164개** 통과 / 오프라인 지도 렌더(PMTiles 2.0 MB 번들) |
+| **M3** | ✅ 완료 (커밋 `d75f462`) — 오프라인 지도 렌더 (PMTiles 2.0 MB 번들) |
+| **M4** | ✅ **완료** — analyze 0 issues / test **227개** 통과(5회 연속) / 체크인 판정·센서 폴백·권한 UX |
 | 환경 | Flutter 3.41.5 stable / Dart 3.11.3 / Android SDK 36.1.0 / git 2.55 — `flutter doctor` 이슈 없음 |
 | 인증키 | `.env`의 `DATA_GO_KR_KEY` (gitignore됨). 7개 데이터셋 전부 동일 키로 동작 확인 |
 | 확정 결정 | D-01 = [A] 벡터 PMTiles(flutter_map 7.0.2) · **D-08 = 부산명소 앵커** · **D-09 = TourAPI 중문 표기** · **D-10 = sourceRefs 로케일별 맵** · org `kr.wayu` |
 | 남은 미결 | D-03 폰트 번들(M6 전), D-02 QR 디코더 실기 확인(M4) |
 | 차단 이슈 | D-07 공고 원문 미확인(사람) — 진행은 가능하나 M6/M7 형식 유동 |
-| 다음 행동 | **M4 체크인** — 라이트 AR(camera+거리+방위각) + QR + 센서 null 폴백 + 권한 거부 UX |
+| 다음 행동 | **M5 플래너** — 규칙 기반 완성 후 무료 LLM 실측. 사람 선행: Google AI Studio 계정 |
+| M4 잔여 | 카메라 프리뷰 실연결·QR 실기 확인(D-02)은 실기 필요 — docs/verification.md M4 미해결 |
 
 - Path A debug APK: **✅ 성공** (`flutter build apk --debug`, Gradle 379.5s, 경고: 일부 플러그인의 Java source/target 8 obsolete — 빌드 영향 없음). 즉 flutter_map 7.0.2 + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 조합이 Flutter 3.41.5에서 컴파일됨.
 

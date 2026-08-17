@@ -38,6 +38,7 @@
   "coursesSectionTitle": "Suggested courses",
   "checkpointsSectionTitle": "Checkpoints",
   "mapSectionTitle": "Map",
+  "mapBasemapMissing": "Basemap could not be loaded — showing checkpoint positions only",
 
   "difficultyEasy": "Easy",
   "difficultyNormal": "Moderate",
@@ -56,5 +57,46 @@
 
   "offlineReadyNotice": "Works without a network connection",
   "dataAttribution": "Data: Busan Attractions Info (Busan Metropolitan City), KTO TourAPI",
-  "seedCoordNotice": "Coordinates are estimates pending field verification"
+  "seedCoordNotice": "Coordinates are estimates pending field verification",
+
+  "checkinTitle": "Check in",
+  "checkinCameraPlaceholder": "Point the camera toward the checkpoint",
+
+  "checkinDistanceMeters": "{meters} m",
+  "@checkinDistanceMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinAccuracyMeters": "Location accuracy ±{meters} m",
+  "@checkinAccuracyMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+
+  "checkinConfirmedGps": "Checked in",
+  "checkinConfirmedQr": "Checked in with QR",
+  "checkinTooFar": "Get within {radius} m",
+  "@checkinTooFar": {
+    "placeholders": { "radius": { "type": "int" } }
+  },
+  "checkinGpsUnreliable": "GPS accuracy is ±{meters} m — too rough to confirm. Please check in with the QR code",
+  "@checkinGpsUnreliable": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinNoFix": "Looking for your location. You can also check in with QR",
+  "checkinQrUnrecognized": "Not a WayU check-in QR code",
+  "checkinQrMismatch": "This QR belongs to a different checkpoint",
+  "checkinQrIsForOther": "That is the QR for {name}",
+  "@checkinQrIsForOther": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "checkinQrTitle": "QR check-in",
+  "checkinQrScanButton": "Scan QR code",
+
+  "checkinLocationDenied": "You can still check in with QR without location access",
+  "checkinLocationDeniedForever": "Location access is blocked. Allow it in Settings, or check in with QR",
+  "checkinLocationServiceOff": "Location services are off. You can check in with QR",
+  "checkinNoCompass": "This device cannot read direction, so only distance is shown",
+  "checkinCameraDenied": "Camera access is denied. Please allow it in Settings",
+  "checkinCameraUnsupported": "QR scanning is not supported on this device",
+  "checkinCameraError": "Could not open the camera"
 }

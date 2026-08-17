@@ -4,6 +4,7 @@ import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/core/ui/async_view.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/features/checkin/checkin_screen.dart';
 import 'package:wayu/features/map/map_screen.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
 
@@ -64,7 +65,11 @@ class CheckpointListScreen extends ConsumerWidget {
               const SizedBox(height: 24),
               _SectionTitle(text: l10n.checkpointsSectionTitle),
               for (final Checkpoint checkpoint in region.checkpoints)
-                _CheckpointTile(checkpoint: checkpoint, locale: locale),
+                _CheckpointTile(
+                  checkpoint: checkpoint,
+                  locale: locale,
+                  region: region,
+                ),
               const SizedBox(height: 16),
               Text(
                 l10n.seedCoordNotice,
@@ -143,10 +148,15 @@ class _CourseTile extends StatelessWidget {
 }
 
 class _CheckpointTile extends StatelessWidget {
-  const _CheckpointTile({required this.checkpoint, required this.locale});
+  const _CheckpointTile({
+    required this.checkpoint,
+    required this.locale,
+    required this.region,
+  });
 
   final Checkpoint checkpoint;
   final AppLocale locale;
+  final Region region;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +188,21 @@ class _CheckpointTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              key: ValueKey<String>('checkin-${checkpoint.id}'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (BuildContext context) =>
+                      CheckinScreen(region: region, checkpoint: checkpoint),
+                ),
+              ),
+              icon: const Icon(Icons.how_to_reg),
+              label: Text(l10n.checkinTitle),
+            ),
           ),
           const SizedBox(height: 12),
           Wrap(

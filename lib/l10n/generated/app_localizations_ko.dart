@@ -60,6 +60,9 @@ class AppL10nKo extends AppL10n {
   String get mapSectionTitle => '지도';
 
   @override
+  String get mapBasemapMissing => '지도 배경을 불러올 수 없어 지점 위치만 표시합니다';
+
+  @override
   String get difficultyEasy => '쉬움';
 
   @override
@@ -90,4 +93,79 @@ class AppL10nKo extends AppL10n {
 
   @override
   String get seedCoordNotice => '좌표는 현장 검증 전 추정값입니다';
+
+  @override
+  String get checkinTitle => '체크인';
+
+  @override
+  String get checkinCameraPlaceholder => '카메라를 체크포인트 방향으로 비춰 주세요';
+
+  @override
+  String checkinDistanceMeters(int meters) {
+    return '${meters}m';
+  }
+
+  @override
+  String checkinAccuracyMeters(int meters) {
+    return '위치 정확도 ±${meters}m';
+  }
+
+  @override
+  String get checkinConfirmedGps => '체크인 완료';
+
+  @override
+  String get checkinConfirmedQr => 'QR로 체크인 완료';
+
+  @override
+  String checkinTooFar(int radius) {
+    return '${radius}m 안까지 다가가 주세요';
+  }
+
+  @override
+  String checkinGpsUnreliable(int meters) {
+    return 'GPS 오차가 ±${meters}m로 커서 확인할 수 없습니다. QR로 체크인해 주세요';
+  }
+
+  @override
+  String get checkinNoFix => '위치를 찾는 중입니다. QR로도 체크인할 수 있습니다';
+
+  @override
+  String get checkinQrUnrecognized => 'WayU 체크인 QR이 아닙니다';
+
+  @override
+  String get checkinQrMismatch => '다른 체크포인트의 QR입니다';
+
+  @override
+  String checkinQrIsForOther(String name) {
+    return '$name의 QR입니다';
+  }
+
+  @override
+  String get checkinQrTitle => 'QR 체크인';
+
+  @override
+  String get checkinQrScanButton => 'QR 스캔하기';
+
+  @override
+  String get checkinLocationDenied => '위치 권한이 없어도 QR로 체크인할 수 있습니다';
+
+  @override
+  String get checkinLocationDeniedForever =>
+      '위치 권한이 차단되어 있습니다. 설정에서 허용하거나 QR로 체크인해 주세요';
+
+  @override
+  String get checkinLocationServiceOff =>
+      '기기의 위치 서비스가 꺼져 있습니다. QR로 체크인할 수 있습니다';
+
+  @override
+  String get checkinNoCompass => '이 기기에서는 방향을 읽을 수 없어 거리만 안내합니다';
+
+  @override
+  String get checkinCameraDenied => '카메라 권한이 없습니다. 설정에서 허용해 주세요';
+
+  @override
+  String get checkinCameraUnsupported => '이 기기에서는 QR 스캔을 지원하지 않습니다';
+
+  @override
+  String get checkinCameraError => '카메라를 열 수 없습니다';
 }

@@ -190,6 +190,12 @@ abstract class AppL10n {
   /// **'지도'**
   String get mapSectionTitle;
 
+  /// No description provided for @mapBasemapMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도 배경을 불러올 수 없어 지점 위치만 표시합니다'**
+  String get mapBasemapMissing;
+
   /// No description provided for @difficultyEasy.
   ///
   /// In ko, this message translates to:
@@ -249,6 +255,132 @@ abstract class AppL10n {
   /// In ko, this message translates to:
   /// **'좌표는 현장 검증 전 추정값입니다'**
   String get seedCoordNotice;
+
+  /// No description provided for @checkinTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크인'**
+  String get checkinTitle;
+
+  /// 라이트 AR 프리뷰 자리. 카메라가 없거나 권한이 없을 때도 남는다
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라를 체크포인트 방향으로 비춰 주세요'**
+  String get checkinCameraPlaceholder;
+
+  /// No description provided for @checkinDistanceMeters.
+  ///
+  /// In ko, this message translates to:
+  /// **'{meters}m'**
+  String checkinDistanceMeters(int meters);
+
+  /// No description provided for @checkinAccuracyMeters.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 정확도 ±{meters}m'**
+  String checkinAccuracyMeters(int meters);
+
+  /// No description provided for @checkinConfirmedGps.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크인 완료'**
+  String get checkinConfirmedGps;
+
+  /// No description provided for @checkinConfirmedQr.
+  ///
+  /// In ko, this message translates to:
+  /// **'QR로 체크인 완료'**
+  String get checkinConfirmedQr;
+
+  /// No description provided for @checkinTooFar.
+  ///
+  /// In ko, this message translates to:
+  /// **'{radius}m 안까지 다가가 주세요'**
+  String checkinTooFar(int radius);
+
+  /// 규칙 5의 핵심 안내 — 골목에서 가장 자주 나오는 상태
+  ///
+  /// In ko, this message translates to:
+  /// **'GPS 오차가 ±{meters}m로 커서 확인할 수 없습니다. QR로 체크인해 주세요'**
+  String checkinGpsUnreliable(int meters);
+
+  /// No description provided for @checkinNoFix.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치를 찾는 중입니다. QR로도 체크인할 수 있습니다'**
+  String get checkinNoFix;
+
+  /// No description provided for @checkinQrUnrecognized.
+  ///
+  /// In ko, this message translates to:
+  /// **'WayU 체크인 QR이 아닙니다'**
+  String get checkinQrUnrecognized;
+
+  /// No description provided for @checkinQrMismatch.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 체크포인트의 QR입니다'**
+  String get checkinQrMismatch;
+
+  /// No description provided for @checkinQrIsForOther.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}의 QR입니다'**
+  String checkinQrIsForOther(String name);
+
+  /// No description provided for @checkinQrTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'QR 체크인'**
+  String get checkinQrTitle;
+
+  /// No description provided for @checkinQrScanButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'QR 스캔하기'**
+  String get checkinQrScanButton;
+
+  /// No description provided for @checkinLocationDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 권한이 없어도 QR로 체크인할 수 있습니다'**
+  String get checkinLocationDenied;
+
+  /// No description provided for @checkinLocationDeniedForever.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 권한이 차단되어 있습니다. 설정에서 허용하거나 QR로 체크인해 주세요'**
+  String get checkinLocationDeniedForever;
+
+  /// No description provided for @checkinLocationServiceOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기의 위치 서비스가 꺼져 있습니다. QR로 체크인할 수 있습니다'**
+  String get checkinLocationServiceOff;
+
+  /// No description provided for @checkinNoCompass.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에서는 방향을 읽을 수 없어 거리만 안내합니다'**
+  String get checkinNoCompass;
+
+  /// No description provided for @checkinCameraDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라 권한이 없습니다. 설정에서 허용해 주세요'**
+  String get checkinCameraDenied;
+
+  /// No description provided for @checkinCameraUnsupported.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에서는 QR 스캔을 지원하지 않습니다'**
+  String get checkinCameraUnsupported;
+
+  /// No description provided for @checkinCameraError.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라를 열 수 없습니다'**
+  String get checkinCameraError;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

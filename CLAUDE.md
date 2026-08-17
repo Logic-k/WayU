@@ -77,6 +77,9 @@ lib/data/api/         data_source_config(mock↔live 한 줄) · busan_api_clien
                       tour_api_client(B551011) · response_envelope(봉투 3종) · api_exception · json_transport
 lib/data/tiles/       tile_archive_service(에셋→파일) · tile_providers · tile_cache(캐시 폴더 주입)
 lib/features/map/     map_screen(FlutterMap + PMTiles 벡터 + 마커/폴리라인 + 저작자표시)
+lib/domain/checkin/   checkin_logic(판정) · bearing_math(방위+기울기보정) · qr_payload
+lib/data/sensors/     heading_source(나침반→자력계 폴백) · location_source(권한 상태)
+lib/features/checkin/ checkin_controller · checkin_screen(라이트 AR) · qr_scan_sheet
 assets/tiles/         wayu-busan.pmtiles (2.0 MB) ※ 생성 절차: docs/pmtiles-pipeline.md
 lib/features/         language(언어 선택) · regions(지역·체크포인트 목록)
 lib/l10n/             app_ko/app_zh(간체)/app_zh_Hant/app_en .arb → generated/

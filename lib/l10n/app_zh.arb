@@ -38,6 +38,7 @@
   "coursesSectionTitle": "推荐路线",
   "checkpointsSectionTitle": "打卡点",
   "mapSectionTitle": "地图",
+  "mapBasemapMissing": "无法加载地图底图，仅显示打卡点位置",
 
   "difficultyEasy": "轻松",
   "difficultyNormal": "适中",
@@ -56,5 +57,46 @@
 
   "offlineReadyNotice": "无需联网即可使用",
   "dataAttribution": "数据来源：釜山广域市釜山名胜信息、韩国观光公社 TourAPI",
-  "seedCoordNotice": "坐标为实地核实前的估算值"
+  "seedCoordNotice": "坐标为实地核实前的估算值",
+
+  "checkinTitle": "打卡",
+  "checkinCameraPlaceholder": "请将摄像头朝向打卡点",
+
+  "checkinDistanceMeters": "{meters} 米",
+  "@checkinDistanceMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinAccuracyMeters": "定位精度 ±{meters} 米",
+  "@checkinAccuracyMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+
+  "checkinConfirmedGps": "打卡成功",
+  "checkinConfirmedQr": "已通过二维码打卡",
+  "checkinTooFar": "请走到 {radius} 米范围内",
+  "@checkinTooFar": {
+    "placeholders": { "radius": { "type": "int" } }
+  },
+  "checkinGpsUnreliable": "GPS 误差达 ±{meters} 米，无法确认。请用二维码打卡",
+  "@checkinGpsUnreliable": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinNoFix": "正在获取位置，也可以用二维码打卡",
+  "checkinQrUnrecognized": "这不是 WayU 的打卡二维码",
+  "checkinQrMismatch": "这是其他打卡点的二维码",
+  "checkinQrIsForOther": "这是{name}的二维码",
+  "@checkinQrIsForOther": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "checkinQrTitle": "二维码打卡",
+  "checkinQrScanButton": "扫描二维码",
+
+  "checkinLocationDenied": "没有定位权限也可以用二维码打卡",
+  "checkinLocationDeniedForever": "定位权限已被阻止。请在设置中开启，或用二维码打卡",
+  "checkinLocationServiceOff": "设备的定位服务已关闭，可以用二维码打卡",
+  "checkinNoCompass": "该设备无法读取方向，仅显示距离",
+  "checkinCameraDenied": "没有摄像头权限，请在设置中开启",
+  "checkinCameraUnsupported": "该设备不支持扫描二维码",
+  "checkinCameraError": "无法打开摄像头"
 }

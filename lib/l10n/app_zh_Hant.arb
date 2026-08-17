@@ -38,6 +38,7 @@
   "coursesSectionTitle": "推薦路線",
   "checkpointsSectionTitle": "打卡點",
   "mapSectionTitle": "地圖",
+  "mapBasemapMissing": "無法載入地圖底圖，僅顯示打卡點位置",
 
   "difficultyEasy": "輕鬆",
   "difficultyNormal": "適中",
@@ -56,5 +57,46 @@
 
   "offlineReadyNotice": "免網路也能使用",
   "dataAttribution": "資料來源：釜山廣域市釜山名勝資訊、韓國觀光公社 TourAPI",
-  "seedCoordNotice": "座標為實地查證前的估算值"
+  "seedCoordNotice": "座標為實地查證前的估算值",
+
+  "checkinTitle": "打卡",
+  "checkinCameraPlaceholder": "請將相機鏡頭朝向打卡點",
+
+  "checkinDistanceMeters": "{meters} 公尺",
+  "@checkinDistanceMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinAccuracyMeters": "定位精確度 ±{meters} 公尺",
+  "@checkinAccuracyMeters": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+
+  "checkinConfirmedGps": "打卡成功",
+  "checkinConfirmedQr": "已透過 QR Code 打卡",
+  "checkinTooFar": "請走到 {radius} 公尺範圍內",
+  "@checkinTooFar": {
+    "placeholders": { "radius": { "type": "int" } }
+  },
+  "checkinGpsUnreliable": "GPS 誤差達 ±{meters} 公尺，無法確認。請改用 QR Code 打卡",
+  "@checkinGpsUnreliable": {
+    "placeholders": { "meters": { "type": "int" } }
+  },
+  "checkinNoFix": "正在取得位置，也可以用 QR Code 打卡",
+  "checkinQrUnrecognized": "這不是 WayU 的打卡 QR Code",
+  "checkinQrMismatch": "這是其他打卡點的 QR Code",
+  "checkinQrIsForOther": "這是{name}的 QR Code",
+  "@checkinQrIsForOther": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "checkinQrTitle": "QR Code 打卡",
+  "checkinQrScanButton": "掃描 QR Code",
+
+  "checkinLocationDenied": "沒有定位權限也能用 QR Code 打卡",
+  "checkinLocationDeniedForever": "定位權限已被封鎖。請在設定中開啟，或改用 QR Code 打卡",
+  "checkinLocationServiceOff": "這台裝置的定位服務已關閉，可以用 QR Code 打卡",
+  "checkinNoCompass": "這台裝置無法讀取方向，僅顯示距離",
+  "checkinCameraDenied": "沒有相機權限，請在設定中開啟",
+  "checkinCameraUnsupported": "這台裝置不支援掃描 QR Code",
+  "checkinCameraError": "無法開啟相機"
 }

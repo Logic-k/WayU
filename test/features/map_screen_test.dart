@@ -29,7 +29,16 @@ class _DiskBundle extends AssetBundle {
   }
 }
 
-Widget _app({required String regionId, String? courseId, Directory? tileDir}) {
+/// [withBasemap]이 false면 타일 아카이브를 일부러 못 찾게 해 벡터 레이어 없이
+/// 렌더한다 — 마커·코스·저작자표시 검증에는 타일 디코딩이 필요 없고, 렌더러의
+/// 비동기 큐가 붙지 않아 취소 예외 경합도 사라진다.
+/// 실제 아카이브로 렌더되는지는 전용 테스트 한 개가 확인한다.
+Widget _app({
+  required String regionId,
+  String? courseId,
+  Directory? tileDir,
+  bool withBasemap = false,
+}) {
   return ProviderScope(
     overrides: [
       regionRepositoryProvider.overrideWithValue(
@@ -40,6 +49,9 @@ Widget _app({required String regionId, String? courseId, Directory? tileDir}) {
           bundle: _DiskBundle(),
           directoryProvider: () async =>
               tileDir ?? Directory.systemTemp.createTempSync('wayu_map_test'),
+          assetPath: withBasemap
+              ? kTileArchiveAsset
+              : 'assets/tiles/__absent__.pmtiles',
         ),
       ),
       selectedLocaleProvider.overrideWith(_PresetLocale.new),
@@ -92,6 +104,51 @@ Future<void> _pumpMap(WidgetTester tester, Widget app) async {
   });
 }
 
+/// 지도를 안전하게 내린다.
+///
+/// `vector_map_tiles`는 dispose 시 **큐에 남은 타일 작업을 취소**하면서
+/// `CancellationException`을 존(zone)으로 던진다. 정상 종료 경로지만
+/// flutter_test는 이를 실패로 보고하고, 더 나쁜 건 예외가 **다음 테스트가 도는
+/// 중에** 도착할 수 있어("after the test had completed") 엉뚱한 테스트가 깨진다.
+/// 그래서 예외를 걷어내는 것만으로는 부족했다 — 프레임마다 드레인해도 5회 중
+/// 1회가 남았다.
+///
+/// 해법은 취소할 일을 남기지 않는 것: **마운트된 상태로 큐가 스스로 비워질
+/// 시간을 준 뒤** 내린다. 아카이브가 64타일뿐이라 곧 끝난다.
+Future<void> _disposeMap(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    // 1) 마운트 유지 — 진행 중인 타일 작업이 취소가 아니라 완료로 끝나게 한다.
+    for (int i = 0; i < 30; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+    }
+    // 2) 그 다음 내린다.
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (int i = 0; i < 12; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+      _drainCancellations(tester);
+    }
+  });
+  _drainCancellations(tester);
+}
+
+/// 쌓인 취소 예외를 모두 비운다. 취소가 아닌 예외는 삼키지 않고 다시 던진다.
+///
+/// 한 프레임에 여러 개가 몰릴 수 있어 하나씩 걷어내면 남는다 — 실측으로 4회 중
+/// 1회가 이 때문에 실패했다.
+void _drainCancellations(WidgetTester tester) {
+  while (true) {
+    final Object? pending = tester.takeException();
+    if (pending == null) {
+      return;
+    }
+    if (!_isTileCancellation(pending)) {
+      throw pending;
+    }
+  }
+}
+
 /// 지역 시드에서 코스 stop 개수를 읽는다(기대값 하드코딩 방지).
 int _courseStopCount(String regionFile, String courseId) {
   final Map<String, dynamic> json =
@@ -104,14 +161,35 @@ int _courseStopCount(String regionFile, String courseId) {
   return (course['checkpointIds'] as List<dynamic>).length;
 }
 
+/// `vector_map_tiles`의 취소 예외인가.
+bool _isTileCancellation(Object error) {
+  final String name = error.runtimeType.toString();
+  return name == 'CancellationException' ||
+      (name.contains('Cancel') && error.toString().contains('Cancelled'));
+}
+
 void main() {
   late Directory tileDir;
+  void Function(FlutterErrorDetails)? originalOnError;
 
   setUp(() {
     tileDir = Directory.systemTemp.createTempSync('wayu_map_tiles');
+
+    // 취소 예외 필터를 **setUp에서** 설치한다. `TestWidgetsFlutterBinding`이
+    // 테스트마다 `FlutterError.onError`를 자기 핸들러로 덮으므로 setUpAll에
+    // 걸어두면 무효가 된다(실제로 그렇게 만들었다가 간헐 실패가 남았다).
+    // 이 한 종류만 걸러내고 다른 오류는 그대로 실패시킨다.
+    originalOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (_isTileCancellation(details.exception)) {
+        return;
+      }
+      originalOnError?.call(details);
+    };
   });
 
   tearDown(() {
+    FlutterError.onError = originalOnError;
     if (tileDir.existsSync()) {
       tileDir.deleteSync(recursive: true);
     }
@@ -120,10 +198,17 @@ void main() {
   testWidgets('실제 PMTiles 아카이브로 지도가 뜬다 (네트워크 없음)', (
     WidgetTester tester,
   ) async {
-    await _pumpMap(tester, _app(regionId: 'huinnyeoul', tileDir: tileDir));
+    await _pumpMap(
+      tester,
+      _app(regionId: 'huinnyeoul', tileDir: tileDir, withBasemap: true),
+    );
 
     expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.byType(VectorTileLayer), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('basemap-missing')),
+      findsNothing,
+    );
 
     // 에셋이 실제 파일로 꺼내졌는지
     final List<String> files = tileDir
@@ -131,6 +216,8 @@ void main() {
         .map((FileSystemEntity e) => e.path.split(Platform.pathSeparator).last)
         .toList();
     expect(files, contains('wayu-busan.pmtiles'));
+
+    await _disposeMap(tester);
   });
 
   testWidgets('지역 전체 지도는 모든 체크포인트를 마커로 그린다', (WidgetTester tester) async {
@@ -191,34 +278,25 @@ void main() {
     expect(find.textContaining('알 수 없는 지역'), findsOneWidget);
   });
 
-  testWidgets('타일 아카이브 준비 실패를 화면에 드러낸다', (WidgetTester tester) async {
-    await _pumpMap(
-      tester,
-      ProviderScope(
-        overrides: [
-          regionRepositoryProvider.overrideWithValue(
-            RegionRepository(bundle: _DiskBundle()),
-          ),
-          tileArchiveServiceProvider.overrideWithValue(
-            TileArchiveService(
-              bundle: _DiskBundle(),
-              directoryProvider: () async => tileDir,
-              assetPath: 'assets/tiles/missing.pmtiles',
-            ),
-          ),
-          selectedLocaleProvider.overrideWith(_PresetLocale.new),
-          tileCacheFolderProvider.overrideWithValue(() async => tileDir),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: AppL10n.localizationsDelegates,
-          supportedLocales: AppL10n.supportedLocales,
-          locale: const Locale('ko'),
-          home: const MapScreen(regionId: 'huinnyeoul'),
-        ),
-      ),
-    );
+  testWidgets('⭐ 베이스맵을 못 읽어도 지도·마커·저작자표시는 살아 있다', (
+    WidgetTester tester,
+  ) async {
+    // 오프라인 우선 앱이 타일 하나 때문에 통째로 죽지 않아야 한다.
+    await _pumpMap(tester, _app(regionId: 'huinnyeoul', tileDir: tileDir));
 
-    expect(find.textContaining('타일 아카이브를 준비하지 못했습니다'), findsOneWidget);
-    expect(find.byType(FlutterMap), findsNothing);
+    expect(find.byType(FlutterMap), findsOneWidget, reason: '지도는 계속 뜬다');
+    expect(find.byType(VectorTileLayer), findsNothing, reason: '베이스맵만 빠진다');
+    expect(find.byType(MarkerLayer), findsOneWidget, reason: '지점 위치는 유지된다');
+    expect(
+      find.byKey(const ValueKey<String>('basemap-missing')),
+      findsOneWidget,
+      reason: '사용자에게 사실을 알려야 한다',
+    );
+    expect(find.textContaining('지도 배경을 불러올 수 없어'), findsOneWidget);
+    expect(
+      find.textContaining('OpenStreetMap'),
+      findsOneWidget,
+      reason: '저작자표시는 어떤 경우에도 남는다',
+    );
   });
 }

@@ -62,6 +62,7 @@ class _RegionMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppL10n l10n = AppL10n.of(context);
     final AppLocale locale = ref.watch(effectiveLocaleProvider);
     final AsyncValue<PmTilesVectorTileProvider> tiles = ref.watch(
       pmTilesProvider,
@@ -82,98 +83,131 @@ class _RegionMap extends ConsumerWidget {
               : course.name.resolve(locale),
         ),
       ),
-      body: foldAsync<PmTilesVectorTileProvider, Widget>(
-        tiles,
-        loading: () => const _Centered(child: CircularProgressIndicator()),
-        error: (Object error) => _Centered(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+      // 타일을 못 읽어도 **마커와 코스는 보여준다.**
+      // 베이스맵이 없어도 지점 간 상대 위치와 순서는 여전히 길찾기에 쓸모 있고,
+      // 오프라인 우선 앱이 타일 하나 때문에 통째로 죽는 것은 옳지 않다.
+      // (부수 효과로 테스트가 벡터 레이어 없이도 마커·저작자표시를 검증할 수 있다)
+      body: tiles.isLoading && !tiles.hasError
+          ? const _Centered(child: CircularProgressIndicator())
+          : Stack(
               children: <Widget>[
-                const Icon(Icons.map_outlined, size: 48),
-                const SizedBox(height: 12),
-                Text('$error', textAlign: TextAlign.center),
-              ],
-            ),
-          ),
-        ),
-        data: (PmTilesVectorTileProvider provider) => Stack(
-          children: <Widget>[
-            FlutterMap(
-              options: MapOptions(
-                initialCameraFit: CameraFit.bounds(
-                  bounds: LatLngBounds(
-                    LatLng(region.bounds.minLat, region.bounds.minLng),
-                    LatLng(region.bounds.maxLat, region.bounds.maxLng),
-                  ),
-                  padding: const EdgeInsets.all(32),
-                ),
-                // 아카이브가 덮는 범위를 벗어나면 빈 화면이 되므로 카메라를 묶는다.
-                cameraConstraint: CameraConstraint.contain(
-                  bounds: LatLngBounds(
-                    const LatLng(kTileMinLat, kTileMinLng),
-                    const LatLng(kTileMaxLat, kTileMaxLng),
-                  ),
-                ),
-                minZoom: 12,
-                // 원본 타일은 z15까지지만 벡터라 확대해도 형상이 유지된다.
-                maxZoom: 19,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                ),
-              ),
-              children: <Widget>[
-                VectorTileLayer(
-                  theme: ProtomapsThemes.lightV4(),
-                  tileProviders: TileProviders(<String, VectorTileProvider>{
-                    'protomaps': provider,
-                  }),
-                  // z15 데이터를 더 확대해 보여준다(골목 단위 보행).
-                  maximumZoom: 19,
-                  layerMode: VectorTileLayerMode.vector,
-                  // 주지 않으면 렌더러가 path_provider를 직접 호출한다 — 테스트에서
-                  // MissingPluginException으로 지도가 통째로 실패한다.
-                  cacheFolder: ref.watch(tileCacheFolderProvider),
-                  fileCacheMaximumSizeInBytes: kTileFileCacheMaxBytes,
-                  fileCacheTtl: kTileFileCacheTtl,
-                ),
-                if (course != null && stops.length >= 2)
-                  PolylineLayer<Object>(
-                    polylines: <Polyline<Object>>[
-                      Polyline<Object>(
-                        points: stops
-                            .map((Checkpoint c) => c.coord)
-                            .toList(growable: false),
-                        strokeWidth: 4,
-                        color: Theme.of(context).colorScheme.primary,
+                FlutterMap(
+                  options: MapOptions(
+                    initialCameraFit: CameraFit.bounds(
+                      bounds: LatLngBounds(
+                        LatLng(region.bounds.minLat, region.bounds.minLng),
+                        LatLng(region.bounds.maxLat, region.bounds.maxLng),
                       ),
-                    ],
+                      padding: const EdgeInsets.all(32),
+                    ),
+                    // 아카이브가 덮는 범위를 벗어나면 빈 화면이 되므로 카메라를 묶는다.
+                    cameraConstraint: CameraConstraint.contain(
+                      bounds: LatLngBounds(
+                        const LatLng(kTileMinLat, kTileMinLng),
+                        const LatLng(kTileMaxLat, kTileMaxLng),
+                      ),
+                    ),
+                    minZoom: 12,
+                    // 원본 타일은 z15까지지만 벡터라 확대해도 형상이 유지된다.
+                    maxZoom: 19,
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                    ),
                   ),
-                MarkerLayer(
-                  markers: <Marker>[
-                    for (int i = 0; i < stops.length; i++)
-                      Marker(
-                        point: stops[i].coord,
-                        width: 132,
-                        // 원(26) + 간격(2) + 2행 라벨. 66이면 한글·중문 2행이 넘치지 않는다.
-                        height: 66,
-                        alignment: Alignment.topCenter,
-                        child: _CheckpointMarker(
-                          checkpoint: stops[i],
-                          locale: locale,
-                          order: course == null ? null : i + 1,
+                  children: <Widget>[
+                    if (tiles.hasValue)
+                      VectorTileLayer(
+                        theme: ProtomapsThemes.lightV4(),
+                        tileProviders: TileProviders(
+                          <String, VectorTileProvider>{
+                            'protomaps': tiles.requireValue,
+                          },
                         ),
+                        // z15 데이터를 더 확대해 보여준다(골목 단위 보행).
+                        maximumZoom: 19,
+                        layerMode: VectorTileLayerMode.vector,
+                        // 주지 않으면 렌더러가 path_provider를 직접 호출한다 —
+                        // 테스트에서 MissingPluginException으로 지도가 통째로 실패한다.
+                        cacheFolder: ref.watch(tileCacheFolderProvider),
+                        fileCacheMaximumSizeInBytes: kTileFileCacheMaxBytes,
+                        fileCacheTtl: kTileFileCacheTtl,
                       ),
+                    if (course != null && stops.length >= 2)
+                      PolylineLayer<Object>(
+                        polylines: <Polyline<Object>>[
+                          Polyline<Object>(
+                            points: stops
+                                .map((Checkpoint c) => c.coord)
+                                .toList(growable: false),
+                            strokeWidth: 4,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ],
+                      ),
+                    MarkerLayer(
+                      markers: <Marker>[
+                        for (int i = 0; i < stops.length; i++)
+                          Marker(
+                            point: stops[i].coord,
+                            width: 132,
+                            // 원(26)+간격(2)+2행 라벨. 66이면 한글·중문 2행이 안 넘친다.
+                            height: 66,
+                            alignment: Alignment.topCenter,
+                            child: _CheckpointMarker(
+                              checkpoint: stops[i],
+                              locale: locale,
+                              order: course == null ? null : i + 1,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
+                if (tiles.hasError)
+                  Positioned(
+                    left: 8,
+                    right: 8,
+                    top: 8,
+                    child: _BasemapMissingNotice(l10n: l10n),
+                  ),
+                const Positioned(
+                  left: 8,
+                  right: 8,
+                  bottom: 8,
+                  child: _MapAttribution(),
+                ),
               ],
             ),
-            const Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
-              child: _MapAttribution(),
+    );
+  }
+}
+
+/// 베이스맵 타일을 못 읽었을 때의 안내. 지도 자체는 계속 쓸 수 있다.
+class _BasemapMissingNotice extends StatelessWidget {
+  const _BasemapMissingNotice({required this.l10n});
+
+  final AppL10n l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      key: const ValueKey<String>('basemap-missing'),
+      decoration: BoxDecoration(
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.layers_clear, size: 18, color: scheme.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.mapBasemapMissing,
+                style: TextStyle(fontSize: 12, color: scheme.onErrorContainer),
+              ),
             ),
           ],
         ),
