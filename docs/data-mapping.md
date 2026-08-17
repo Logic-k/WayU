@@ -16,6 +16,21 @@
 | F9 | 무장애 정보(accessibility 보강) | TourAPI 무장애 여행 정보 KorWithService2 15101897 | 경사·계단·휠체어→accessibility | 시드 보강 | ⚪ |
 | F10 | 체크인 반경 산정 | (자체) + 골목 GPS 오차 실측 | gpsRadiusM | M4 | — |
 
+## M2 실호출 검증 결과 (2026-08-17) — 상태 갱신
+
+| # | 기능 | 상태 | 확보한 것 |
+|---|---|---|---|
+| F1 | 지역·체크포인트 국문 | 🟢 | 부산명소 UC_SEQ 255/365 + TourAPI Kor 2684712/1997221 |
+| F2 | 간체 | 🟢 | `getAttractionZhs` + `ChsService2` 2949382/2000720 |
+| F3 | 번체 | 🟢 | `getAttractionZht` + `ChtService2` 2762965/1999371 — **위험 해소** |
+| F4 | 영문 | 🟢 | `getAttractionEn` + EngService2 |
+| F5 | 플래너 가중치 | 🟢 | 관광실태조사 26곳에 **두 마을 모두 포함**. 흰여울=20대·요식유흥 / 감천=40대·유통 |
+| F6 | crowdHint | 🟡 | 실태조사로 **연령·출발지·소비**는 확보. 단 **시간대별 혼잡도는 없음** → 유동인구 데이터 여전히 필요 |
+| F7 | 교통 연결 | 🟢 | 부산명소 `TRFC_INFO`에 버스 노선·주차 정보 포함 (부산버스정보 API 불필요) |
+| F9 | 무장애 | 🟢 | `KorWithService2`에 흰여울해안터널(2606221)·감천문화마을(1997221) 등재 |
+
+**저작권 제약 (신규 발견)**: 감천은 `cpyrhtDivCd=Type3`(변경금지)이라 `overview` 요약이 **불가**. 흰여울은 Type1(변경 허용). 보강 도구는 이를 분기해야 한다.
+
 ## M1 시점 실제 연결 상태 (2026-08-17)
 - 시드 JSON의 `dataSources`에 `busan-attraction:15063481`, `tourapi-kor:15101578`, `tourapi-chs:15101764`, `tourapi-cht:15101769`를 **선언**했고, 두 지역 모두 부산명소정보와 번체 서비스를 포함하는지 테스트로 강제한다(`region_seed_test.dart`).
 - 다만 **실 API 호출은 아직 0건**이다. F1~F4의 4로케일 텍스트는 현재 수기 작성분이며, `sourceRefs.busanAttractionUcSeq`는 흰여울(`255`) 한 건만 채워져 있다.
