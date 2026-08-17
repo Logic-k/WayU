@@ -466,6 +466,12 @@ abstract class AppL10n {
   /// **'완주 인증서 보기'**
   String get certificateOpen;
 
+  /// No description provided for @certificateOpenAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'지역 전체 완주 인증서'**
+  String get certificateOpenAll;
+
   /// No description provided for @certificateNotYet.
   ///
   /// In ko, this message translates to:
@@ -525,6 +531,12 @@ abstract class AppL10n {
   /// In ko, this message translates to:
   /// **'부산 {region}에서 스탬프 {count}개를 모두 모았습니다!'**
   String shareCaptionBody(String region, int count);
+
+  /// No description provided for @shareCaptionCourseBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'부산 {region}의 {course}를 완주하고 스탬프 {count}개를 모았습니다!'**
+  String shareCaptionCourseBody(String region, String course, int count);
 
   /// No description provided for @shareChannelHint.
   ///

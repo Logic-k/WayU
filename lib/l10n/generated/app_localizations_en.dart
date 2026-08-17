@@ -224,6 +224,9 @@ class AppL10nEn extends AppL10n {
   String get certificateOpen => 'View completion certificate';
 
   @override
+  String get certificateOpenAll => 'Full-region certificate';
+
+  @override
   String get certificateNotYet =>
       'Collect every checkpoint to unlock the certificate';
 
@@ -261,6 +264,11 @@ class AppL10nEn extends AppL10n {
   @override
   String shareCaptionBody(String region, int count) {
     return 'Collected all $count stamps in $region, Busan!';
+  }
+
+  @override
+  String shareCaptionCourseBody(String region, String course, int count) {
+    return 'Finished the $course in $region, Busan — $count stamps!';
   }
 
   @override

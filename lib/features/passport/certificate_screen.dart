@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/data/regions/region_providers.dart';
-import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/domain/passport/certificate_subject.dart';
 import 'package:wayu/domain/share/share_preset.dart';
 import 'package:wayu/features/passport/certificate_view.dart';
 import 'package:wayu/features/share/share_service.dart';
@@ -17,16 +17,9 @@ import 'package:wayu/l10n/generated/app_localizations.dart';
 /// 캡션은 따로 복사할 수 있게 한다 — 인스타그램·샤오홍슈는 공유 인텐트로 받은
 /// 텍스트를 무시하는 경우가 많아서다.
 class CertificateScreen extends ConsumerStatefulWidget {
-  const CertificateScreen({
-    required this.region,
-    required this.stampCount,
-    required this.completedAt,
-    super.key,
-  });
+  const CertificateScreen({required this.subject, super.key});
 
-  final Region region;
-  final int stampCount;
-  final DateTime completedAt;
+  final CertificateSubject subject;
 
   @override
   ConsumerState<CertificateScreen> createState() => _CertificateScreenState();
@@ -36,14 +29,20 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   final GlobalKey _captureKey = GlobalKey();
   bool _busy = false;
 
-  String _caption(AppL10n l10n, AppLocale locale) => SharePreset.of(
-    locale,
-  ).caption(
-    l10n.shareCaptionBody(
-      widget.region.name.resolve(locale),
-      widget.stampCount,
-    ),
-  );
+  /// 캡션 본문. **코스 완주와 지역 완주를 구분한다** — 코스 4곳을 돌고
+  /// "모두 모았습니다"라고 하면 사실과 다르다.
+  String _caption(AppL10n l10n, AppLocale locale) {
+    final CertificateSubject s = widget.subject;
+    final String region = s.region.name.resolve(locale);
+    final String body = s.course == null
+        ? l10n.shareCaptionBody(region, s.stampCount)
+        : l10n.shareCaptionCourseBody(
+            region,
+            s.course!.name.resolve(locale),
+            s.stampCount,
+          );
+    return SharePreset.of(locale).caption(body);
+  }
 
   Future<void> _share(AppL10n l10n, AppLocale locale) async {
     setState(() => _busy = true);
@@ -57,7 +56,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
           ? await service.copyCaption(caption)
           : await service.shareImage(
               png: png,
-              fileName: 'wayu-${widget.region.id}.png',
+              fileName: 'wayu-${widget.subject.slug}.png',
               caption: caption,
             );
       _report(outcome, l10n);
@@ -120,10 +119,8 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
               child: RepaintBoundary(
                 key: _captureKey,
                 child: CertificateView(
-                  region: widget.region,
+                  subject: widget.subject,
                   locale: locale,
-                  stampCount: widget.stampCount,
-                  completedAt: widget.completedAt,
                   l10n: l10n,
                 ),
               ),

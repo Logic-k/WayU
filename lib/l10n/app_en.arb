@@ -116,6 +116,7 @@
   "passportCompletedBadge": "Completed",
   "certificateTitle": "Completion certificate",
   "certificateOpen": "View completion certificate",
+  "certificateOpenAll": "Full-region certificate",
   "certificateNotYet": "Collect every checkpoint to unlock the certificate",
   "certificateShare": "Share",
   "certificateCopyCaption": "Copy caption",
@@ -130,6 +131,8 @@
   "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
   "shareCaptionBody": "Collected all {count} stamps in {region}, Busan!",
   "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "shareCaptionCourseBody": "Finished the {course} in {region}, Busan — {count} stamps!",
+  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
   "shareChannelHint": "Look for {channels} in the share sheet",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 

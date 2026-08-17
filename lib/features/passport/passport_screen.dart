@@ -5,6 +5,7 @@ import 'package:wayu/core/ui/async_view.dart';
 import 'package:wayu/data/passport/passport_providers.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/domain/passport/certificate_subject.dart';
 import 'package:wayu/domain/passport/passport.dart';
 import 'package:wayu/domain/passport/stamp_record.dart';
 import 'package:wayu/features/passport/certificate_screen.dart';
@@ -184,22 +185,32 @@ class _RegionSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          // 코스별 인증서 — 지역 전체(10~12곳)를 다 돌지 않아도 45분 코스를
+          // 완주하면 받을 수 있다(B-09). 실제 방문객 대부분이 그렇다.
+          for (final Course course in region.courses)
+            _CourseRow(
+              region: region,
+              course: course,
+              passport: passport,
+              locale: locale,
+              l10n: l10n,
+            ),
+          const SizedBox(height: 4),
           SizedBox(
             width: double.infinity,
             child: completed && completedAt != null
                 ? FilledButton.tonalIcon(
                     key: ValueKey<String>('open-certificate-${region.id}'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (BuildContext context) => CertificateScreen(
-                          region: region,
-                          stampCount: collected,
-                          completedAt: completedAt,
-                        ),
+                    onPressed: () => _openCertificate(
+                      context,
+                      CertificateSubject(
+                        region: region,
+                        stampCount: collected,
+                        completedAt: completedAt,
                       ),
                     ),
                     icon: const Icon(Icons.workspace_premium),
-                    label: Text(l10n.certificateOpen),
+                    label: Text(l10n.certificateOpenAll),
                   )
                 : OutlinedButton.icon(
                     key: ValueKey<String>('certificate-locked-${region.id}'),
@@ -209,6 +220,81 @@ class _RegionSection extends StatelessWidget {
                     label: Text(l10n.certificateNotYet),
                   ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+void _openCertificate(BuildContext context, CertificateSubject subject) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) =>
+            CertificateScreen(subject: subject),
+      ),
+    );
+
+/// 코스 한 줄 — 진행률과 인증서 입구.
+///
+/// 완주하지 않은 코스도 보여준다. "3/4"가 보이면 한 곳만 더 가면 된다는 뜻이고,
+/// 그것이 다음 행동을 만든다.
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({
+    required this.region,
+    required this.course,
+    required this.passport,
+    required this.locale,
+    required this.l10n,
+  });
+
+  final Region region;
+  final Course course;
+  final Passport passport;
+  final AppLocale locale;
+  final AppL10n l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final int collected = passport.progress(region.id, course.checkpointIds);
+    final int total = course.checkpointIds.length;
+    final CertificateSubject? subject = CertificateSubject.forCourse(
+      region,
+      course,
+      passport,
+    );
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            subject == null ? Icons.lock_outline : Icons.workspace_premium,
+            size: 16,
+            color: subject == null ? scheme.outline : scheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  course.name.resolve(locale),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                Text(
+                  l10n.passportProgress(collected, total),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
+            ),
+          ),
+          if (subject != null)
+            TextButton(
+              key: ValueKey<String>('open-certificate-course-${course.id}'),
+              onPressed: () => _openCertificate(context, subject),
+              child: Text(l10n.certificateOpen),
+            ),
         ],
       ),
     );

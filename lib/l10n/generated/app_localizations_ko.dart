@@ -212,6 +212,9 @@ class AppL10nKo extends AppL10n {
   String get certificateOpen => '완주 인증서 보기';
 
   @override
+  String get certificateOpenAll => '지역 전체 완주 인증서';
+
+  @override
   String get certificateNotYet => '모든 지점을 모으면 인증서가 열립니다';
 
   @override
@@ -247,6 +250,11 @@ class AppL10nKo extends AppL10n {
   @override
   String shareCaptionBody(String region, int count) {
     return '부산 $region에서 스탬프 $count개를 모두 모았습니다!';
+  }
+
+  @override
+  String shareCaptionCourseBody(String region, String course, int count) {
+    return '부산 $region의 $course를 완주하고 스탬프 $count개를 모았습니다!';
   }
 
   @override

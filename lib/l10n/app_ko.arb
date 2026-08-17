@@ -152,6 +152,7 @@
   "passportCompletedBadge": "완주",
   "certificateTitle": "완주 인증서",
   "certificateOpen": "완주 인증서 보기",
+  "certificateOpenAll": "지역 전체 완주 인증서",
   "certificateNotYet": "모든 지점을 모으면 인증서가 열립니다",
   "certificateShare": "공유하기",
   "certificateCopyCaption": "캡션 복사",
@@ -166,6 +167,8 @@
   "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
   "shareCaptionBody": "부산 {region}에서 스탬프 {count}개를 모두 모았습니다!",
   "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "shareCaptionCourseBody": "부산 {region}의 {course}를 완주하고 스탬프 {count}개를 모았습니다!",
+  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
   "shareChannelHint": "공유 시트에서 {channels}를 골라 보세요",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 

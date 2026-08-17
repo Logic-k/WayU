@@ -155,7 +155,8 @@ void main() {
     );
 
     final int total = huinnyeoul.checkpoints.length;
-    expect(find.text('2/$total 획득'), findsOneWidget);
+    // 지역 헤더와 "완주 코스"(= 지역 전체 10곳)가 같은 값을 보여주므로 2개다.
+    expect(find.text('2/$total 획득'), findsNWidgets(2));
     // 획득/미획득이 각각 그려진다 — 빈 칸이 다음 목적지를 보여준다.
     expect(
       find.byKey(const ValueKey<String>('stamp-tile-hy-01-on')),
@@ -183,16 +184,22 @@ void main() {
     );
 
     expect(
-      find.byKey(const ValueKey<String>('certificate-locked-huinnyeoul')),
-      findsOneWidget,
+      find.byKey(const ValueKey<String>('completed-huinnyeoul')),
+      findsNothing,
     );
     expect(
       find.byKey(const ValueKey<String>('open-certificate-huinnyeoul')),
       findsNothing,
     );
+    // 지역 전체 버튼은 코스 목록 아래에 있어 800×600에서는 접힌다 —
+    // ListView가 아직 만들지 않았으므로 스크롤해서 확인한다.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('certificate-locked-huinnyeoul')),
+      200,
+    );
     expect(
-      find.byKey(const ValueKey<String>('completed-huinnyeoul')),
-      findsNothing,
+      find.byKey(const ValueKey<String>('certificate-locked-huinnyeoul')),
+      findsOneWidget,
     );
   });
 
@@ -203,15 +210,121 @@ void main() {
       find.byKey(const ValueKey<String>('completed-huinnyeoul')),
       findsOneWidget,
     );
+    // 지역 전체 완주면 3개 코스 인증서도 모두 열려 있다 (코스는 지역의 부분집합)
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('open-certificate-huinnyeoul')),
+      200,
+    );
     expect(
       find.byKey(const ValueKey<String>('open-certificate-huinnyeoul')),
       findsOneWidget,
     );
+    for (final String courseId in <String>[
+      'hy-course-full',
+      'hy-course-essential',
+      'hy-course-easy',
+    ]) {
+      expect(
+        find.byKey(ValueKey<String>('open-certificate-course-$courseId')),
+        findsOneWidget,
+        reason: '$courseId 인증서도 열려야 한다',
+      );
+    }
     // 다른 지역은 여전히 잠겨 있다
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('certificate-locked-gamcheon')),
+      300,
+    );
     expect(
       find.byKey(const ValueKey<String>('certificate-locked-gamcheon')),
       findsOneWidget,
     );
+  });
+
+  group('⭐ B-09: 코스 완주에도 인증서가 열린다', () {
+    // 지역 전체(10곳)만 인정하면 45분 평탄 코스(4곳)를 완주한 사람은 아무것도
+    // 받지 못한다. 실제 방문객 대부분이 그렇고 심사 데모에서도 볼 수 없다.
+    const List<String> easyCourse = <String>['hy-05', 'hy-06', 'hy-09', 'hy-10'];
+
+    List<StampRecord> stampsFor(List<String> ids) {
+      int i = 0;
+      return ids
+          .map(
+            (String id) => StampRecord(
+              regionId: 'huinnyeoul',
+              checkpointId: id,
+              at: DateTime.utc(2026, 8, 17, 10, i++),
+              method: StampMethod.gps,
+            ),
+          )
+          .toList(growable: false);
+    }
+
+    testWidgets('평탄 코스 4곳만 모아도 그 코스 인증서가 열린다', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, _app(stamps: stampsFor(easyCourse)));
+
+      expect(
+        find.byKey(
+          const ValueKey<String>('open-certificate-course-hy-course-easy'),
+        ),
+        findsOneWidget,
+      );
+      // 지역 전체는 여전히 잠겨 있다 (4/10)
+      expect(
+        find.byKey(const ValueKey<String>('certificate-locked-huinnyeoul')),
+        findsOneWidget,
+      );
+      // 아직 못 모은 코스는 인증서가 없다
+      expect(
+        find.byKey(
+          const ValueKey<String>('open-certificate-course-hy-course-full'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('코스 진행률을 코스마다 따로 센다', (WidgetTester tester) async {
+      await _pump(tester, _app(stamps: stampsFor(easyCourse)));
+
+      // 평탄 4/4, 핵심 6곳 중 hy-05·hy-06·hy-10 = 3/6, 완주 10곳 중 4/10
+      expect(find.text('4/4 획득'), findsOneWidget);
+      expect(find.text('3/6 획득'), findsOneWidget);
+      expect(find.text('4/10 획득'), findsNWidgets(2), reason: '지역 헤더 + 완주 코스');
+    });
+
+    testWidgets('⭐ 코스 인증서는 어느 코스인지 밝히고 캡션도 다르다', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingShareService share = _RecordingShareService();
+      await _pump(tester, _app(stamps: stampsFor(easyCourse), share: share));
+
+      await tester.tap(
+        find.byKey(
+          const ValueKey<String>('open-certificate-course-hy-course-easy'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 인증서에 지역명과 코스명이 함께 있다 — 지역 전체 완주와 구별돼야 한다
+      expect(find.text('흰여울문화마을'), findsOneWidget);
+      expect(find.text('흰여울 평탄 코스'), findsOneWidget);
+      expect(find.text('스탬프 4개 완주'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('certificate-copy-caption')),
+      );
+      await tester.pumpAndSettle();
+
+      final String caption = share.copiedCaptions.single;
+      expect(caption, contains('흰여울 평탄 코스'));
+      expect(
+        caption,
+        contains('완주하고'),
+        reason: '코스 완주 문구 — "모두 모았습니다"는 사실과 다르다',
+      );
+    });
   });
 
   group('완주 인증서', () {

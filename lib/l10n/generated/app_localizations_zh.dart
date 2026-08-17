@@ -210,6 +210,9 @@ class AppL10nZh extends AppL10n {
   String get certificateOpen => '查看完成证书';
 
   @override
+  String get certificateOpenAll => '全区完成证书';
+
+  @override
   String get certificateNotYet => '集齐全部打卡点后即可解锁证书';
 
   @override
@@ -245,6 +248,11 @@ class AppL10nZh extends AppL10n {
   @override
   String shareCaptionBody(String region, int count) {
     return '在釜山$region集齐了 $count 枚印章！';
+  }
+
+  @override
+  String shareCaptionCourseBody(String region, String course, int count) {
+    return '在釜山$region走完了$course，集齐 $count 枚印章！';
   }
 
   @override
@@ -541,6 +549,9 @@ class AppL10nZhHant extends AppL10nZh {
   String get certificateOpen => '查看完成證書';
 
   @override
+  String get certificateOpenAll => '全區完成證書';
+
+  @override
   String get certificateNotYet => '蒐集完所有打卡點即可解鎖證書';
 
   @override
@@ -576,6 +587,11 @@ class AppL10nZhHant extends AppL10nZh {
   @override
   String shareCaptionBody(String region, int count) {
     return '在釜山$region蒐集到 $count 枚印章！';
+  }
+
+  @override
+  String shareCaptionCourseBody(String region, String course, int count) {
+    return '在釜山$region走完了$course，蒐集 $count 枚印章！';
   }
 
   @override

@@ -116,6 +116,7 @@
   "passportCompletedBadge": "已完成",
   "certificateTitle": "完成证书",
   "certificateOpen": "查看完成证书",
+  "certificateOpenAll": "全区完成证书",
   "certificateNotYet": "集齐全部打卡点后即可解锁证书",
   "certificateShare": "分享",
   "certificateCopyCaption": "复制文案",
@@ -130,6 +131,8 @@
   "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
   "shareCaptionBody": "在釜山{region}集齐了 {count} 枚印章！",
   "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "shareCaptionCourseBody": "在釜山{region}走完了{course}，集齐 {count} 枚印章！",
+  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
   "shareChannelHint": "可以在分享面板里选择 {channels}",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 

@@ -382,6 +382,43 @@ void main() {
       );
     });
 
+    testWidgets('⭐ 이미 가진 스탬프는 반경 밖에서도 "획득했습니다"로 보이지 않는다', (
+      WidgetTester tester,
+    ) async {
+      // 실기 버그: 체크인 화면을 다시 열면 프로바이더에 캐시된 예전
+      // "스탬프를 획득했습니다"가 그대로 남아, "40m 안까지 다가가 주세요"와
+      // 동시에 떴다. 화면 진입 시 여권을 읽어 alreadyHad로 맞춘다.
+      final InMemoryPassportStore store = InMemoryPassportStore(<StampRecord>[
+        StampRecord(
+          regionId: region.id,
+          checkpointId: tunnel.id,
+          at: DateTime.utc(2026, 8, 1),
+          method: StampMethod.gps,
+        ),
+      ]);
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            // 반경 밖 — 지금 획득할 수 없는 위치다
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 300), 8)],
+          ),
+          passport: store,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('25m 안까지'), findsOneWidget);
+      expect(
+        find.text('스탬프를 획득했습니다'),
+        findsNothing,
+        reason: '지금 획득한 것이 아니다 — 모순된 문구가 되면 안 된다',
+      );
+      expect(find.text('이미 획득한 스탬프입니다'), findsOneWidget);
+    });
+
     testWidgets('⭐ 저장이 실패하면 사실을 말한다 (규칙 7)', (WidgetTester tester) async {
       await tester.pumpWidget(
         _app(

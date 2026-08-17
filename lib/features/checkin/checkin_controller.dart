@@ -119,6 +119,7 @@ class CheckinController extends Notifier<CheckinState> {
     _region = region;
     _checkpoint = checkpoint;
     _recompute();
+    await _markIfAlreadyStamped();
 
     final LocationSource location = ref.read(locationSourceProvider);
     final LocationAvailability availability = await location.ensureAvailable();
@@ -175,6 +176,32 @@ class CheckinController extends Notifier<CheckinState> {
       ),
     );
     unawaited(_collectIfConfirmed());
+  }
+
+  /// 이미 가진 스탬프면 상태를 `alreadyHad`로 맞춘다.
+  ///
+  /// **없으면 실기에서 모순된 화면이 나온다**: 프로바이더는 같은 체크포인트에
+  /// 대해 상태를 캐시하므로, 화면을 다시 열면 예전 "스탬프를 획득했습니다"가
+  /// 그대로 남는다. 실측에서 그 문구가 "40m 안까지 다가가 주세요"와 **동시에**
+  /// 떴다. 지금 다시 획득한 것이 아니므로 `alreadyHad`가 사실이다.
+  Future<void> _markIfAlreadyStamped() async {
+    final Region? region = _region;
+    final Checkpoint? checkpoint = _checkpoint;
+    if (region == null || checkpoint == null) {
+      return;
+    }
+    try {
+      // 저장소를 직접 읽는다 — `ref.read(passportProvider.future)`를 await하면
+      // 상위 실패가 전파되지 않는다(CLAUDE.md UI 규약).
+      final Passport passport = await ref
+          .read(passportStoreProvider)
+          .load();
+      if (passport.has(region.id, checkpoint.id)) {
+        state = state.copyWith(stamp: StampSaveResult.alreadyHad);
+      }
+    } catch (_) {
+      // 못 읽어도 화면은 돈다. 적립 시도 시 다시 판단한다.
+    }
   }
 
   /// 판정이 확정됐으면 스탬프를 적립한다.

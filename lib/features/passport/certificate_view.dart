@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/domain/passport/certificate_subject.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
 
 /// 완주 인증서.
@@ -16,18 +17,14 @@ import 'package:wayu/l10n/generated/app_localizations.dart';
 /// 화면에 보이는 것과 공유되는 것이 **같은 그림**이어야 한다.
 class CertificateView extends StatelessWidget {
   const CertificateView({
-    required this.region,
+    required this.subject,
     required this.locale,
-    required this.stampCount,
-    required this.completedAt,
     required this.l10n,
     super.key,
   });
 
-  final Region region;
+  final CertificateSubject subject;
   final AppLocale locale;
-  final int stampCount;
-  final DateTime completedAt;
   final AppL10n l10n;
 
   /// 인증서 종횡비. 3:4는 인스타그램 피드(4:5)와 스레드 모두에서 잘리지 않는다.
@@ -77,10 +74,10 @@ class CertificateView extends StatelessWidget {
               Container(width: 48, height: 2, color: gold),
               const Spacer(),
               // 스탬프 도장 자리 — 도형으로만 그린다
-              _StampSeal(count: stampCount, ink: ink, gold: gold),
+              _StampSeal(count: subject.stampCount, ink: ink, gold: gold),
               const SizedBox(height: 20),
               Text(
-                region.name.resolve(locale),
+                subject.region.name.resolve(locale),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: ink,
@@ -89,15 +86,29 @@ class CertificateView extends StatelessWidget {
                   height: 1.2,
                 ),
               ),
+              // 코스 완주면 어느 코스인지 밝힌다 — 지역 전체 완주와 구별되어야
+              // 한다(같은 인증서로 보이면 증명서로서 값이 없다).
+              if (subject.course case final Course course) ...<Widget>[
+                const SizedBox(height: 4),
+                Text(
+                  course.name.resolve(locale),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ink.withValues(alpha: 0.8),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
-                l10n.certificateStampCount(stampCount),
+                l10n.certificateStampCount(subject.stampCount),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: ink, fontSize: 15),
               ),
               const SizedBox(height: 2),
               Text(
-                l10n.certificateIssuedOn(formatDate(completedAt)),
+                l10n.certificateIssuedOn(formatDate(subject.completedAt)),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ink.withValues(alpha: 0.7),
