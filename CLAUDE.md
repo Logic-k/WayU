@@ -72,8 +72,12 @@ lib/core/locale/      app_locale.dart(순수 Dart — Flutter 금지) · app_loc
                       localized_text.dart(4키 + 폴백)
 lib/domain/models/    Region · Checkpoint · Course · SourceRefs · CopyrightType · schema_version.dart(=2)
 lib/data/regions/     region_validator(정합성) · region_repository(에셋 전용) · region_providers(Riverpod)
+lib/core/ui/          async_view.dart(foldAsync — AsyncValue 분기는 반드시 이걸 쓴다)
 lib/data/api/         data_source_config(mock↔live 한 줄) · busan_api_client(6260000)
                       tour_api_client(B551011) · response_envelope(봉투 3종) · api_exception · json_transport
+lib/data/tiles/       tile_archive_service(에셋→파일) · tile_providers · tile_cache(캐시 폴더 주입)
+lib/features/map/     map_screen(FlutterMap + PMTiles 벡터 + 마커/폴리라인 + 저작자표시)
+assets/tiles/         wayu-busan.pmtiles (2.0 MB) ※ 생성 절차: docs/pmtiles-pipeline.md
 lib/features/         language(언어 선택) · regions(지역·체크포인트 목록)
 lib/l10n/             app_ko/app_zh(간체)/app_zh_Hant/app_en .arb → generated/
 assets/regions/       huinnyeoul.json(10곳) · gamcheon.json(12곳)  ※ 스키마: docs/schema.md
@@ -84,6 +88,17 @@ tool/enrich_seed.dart 시드 보강 진단 (dart run, --live로 실호출)
 - ARB 수정 후 `flutter gen-l10n` 필요. `Locale('zh', 'Hans')`는 app_zh.arb(간체)로 해석된다.
 - **`lib/core/locale/app_locale.dart`와 도메인·데이터 레이어에 Flutter 임포트를 넣지 말 것** — `tool/` CLI가 `dart run`으로 돌지 않게 된다.
 - **한글이 든 파일은 PowerShell 텍스트 치환 금지** (인코딩 손상). Edit/Write 도구만 사용.
+- **바이너리 출력에 PowerShell `>` 리다이렉션 금지** (인코딩 변환으로 손상). Bash에서 받는다.
+
+## UI 규약 (M3 실측 반영 — 하드하게 물린 함정)
+- **`AsyncValue.when()` 사용 금지. `foldAsync`(lib/core/ui/async_view.dart)를 쓴다.**
+  Riverpod 3은 실패를 `AsyncError`가 아니라 `AsyncLoading(error: …)`로 주기 때문에
+  `when(loading:)`이 오류를 영구히 가리고 스피너만 돈다. 실제로 지도가 이 증상으로 죽었다.
+- 상위 프로바이더가 실패할 수 있으면 하위에서 `ref.watch(상위.future)`를 await하지 말 것 —
+  오류가 전파되지 않는다. 서비스를 직접 호출해 본문에서 던지게 한다.
+- 지도 위젯 테스트: `pumpAndSettle`은 **반드시 타임아웃**한다(렌더러가 계속 프레임 요청).
+  실제 파일 I/O는 `tester.runAsync` 안에서만 완료된다. `VectorTileLayer`에는 `cacheFolder`를
+  반드시 주입한다(안 주면 path_provider를 직접 호출해 테스트에서 MissingPluginException).
 
 ## 실API 사용 규칙 (M2 실측 반영 — docs/data-sources.md 필독)
 - 부산 계열(`6260000`)과 TourAPI(`B551011`)는 **별도 클라이언트**다. `resultType=json` vs `_type=json`,

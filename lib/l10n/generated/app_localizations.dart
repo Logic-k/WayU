@@ -184,6 +184,12 @@ abstract class AppL10n {
   /// **'체크포인트'**
   String get checkpointsSectionTitle;
 
+  /// 오프라인 지도 화면 진입 버튼
+  ///
+  /// In ko, this message translates to:
+  /// **'지도'**
+  String get mapSectionTitle;
+
   /// No description provided for @difficultyEasy.
   ///
   /// In ko, this message translates to:

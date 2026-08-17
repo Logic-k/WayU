@@ -192,4 +192,60 @@ Git-Bash(MSYS)의 `curl --data-urlencode`가 한글을 **CP949**로 인코딩한
 - 추정 좌표 13곳은 공공데이터에 개별 레코드가 없어 현장 답사만이 승격 경로.
 - 시드의 중문은 여전히 원어민 미검토.
 
-## M3 — (착수 시 기록)
+## M3 — 오프라인 지도 (2026-08-17)
+
+| 항목 | 결과 |
+|---|---|
+| `flutter analyze` | 0 issues |
+| `flutter test` | **164개 통과** (M2 141 → +23: 타일 아카이브 16, 지도 위젯 7) |
+| `flutter build apk --debug` | 성공 (195.8 MB — 디버그 심볼 포함, 타일 2 MB 추가분은 미미) |
+| 타일 추출 | `pmtiles extract` — **38 요청 / 2.2 MB 전송 / 8초**, 결과 2.0 MB / 64 타일 |
+| `pmtiles verify` | 통과 |
+
+### 아카이브 사실 확인 (헤더 직접 파싱)
+`clustered: true` · `tile type: MVT(벡터)` · `z0–15` · gzip · bounds가 요청 bbox와 일치.
+원본 OSM 데이터 2026-08-16 04:00 UTC (osmosis seq 122061), Protomaps Basemap v4.15.2.
+
+### 다국어 라벨 실측 (B-01 근거)
+`places`·`pois`·`roads`·`water`·`earth` 레이어에 `name:ko`/`name:zh-Hans`/`name:zh-Hant`/`name:en`이 **모두 존재**. 추출한 z15 타일에서 실제 값 확인:
+- 감천: `감천문화마을` / **`甘川文化村`**, `감내1로`, `감정초등학교`, **`계단`**, `계단 위 푸른집`, **`어린왕자상`**, `甘川洞下車處`
+- 흰여울: `흰여울문화마을`, `절영로`, `갈맷길`, `南港大橋`, `瀛仙洞4街`
+
+⚠️ **커버리지 불균등**: 감천은 OSM에 중문 이름이 있지만 **흰여울은 없다.** → 베이스맵 라벨은 OSM이 주는 만큼만 쓰고, 체크포인트는 시드 JSON의 4로케일 값을 마커로 직접 그린다(구현됨). 시드는 4키가 강제되므로 어느 언어에서도 빈 라벨이 없다.
+
+### 반박 시도 — 버그 3건을 잡았다
+
+1. **`pumpAndSettle`이 반드시 타임아웃한다.**
+   벡터 타일 렌더러가 계속 프레임을 요청해 위젯 트리가 정지하지 않는다. 고정 pump로 교체.
+2. **`path_provider` MissingPluginException이 지도를 통째로 죽였다.**
+   `vector_map_tiles`는 `cacheFolder`를 주지 않으면 `getTemporaryDirectory()`를 직접 호출한다. 테스트 환경엔 플러그인이 없어 예외가 나고 렌더가 실패한다. → `tileCacheFolderProvider`로 주입 가능하게 분리. 부수 효과로 디스크 캐시 상한을 4 MB로 낮췄다(타일 원본이 이미 기기 안에 있어 캐시가 용량을 두 번 쓴다).
+3. **마커 Column이 2 px 넘쳤다** (`RenderFlex overflowed by 2.0 pixels`).
+   원(26)+간격(2)+2행 라벨이 height 56을 초과. 66으로 수정.
+
+### 반박 시도 — Riverpod 3의 오류 은폐 (가장 중요)
+
+**`AsyncValue.when(loading:)`이 오류를 영구히 가린다.** 실측한 상태값:
+
+```
+AsyncLoading<File>(error: TileArchiveException: 타일 아카이브를 준비하지 못했습니다…)
+```
+
+Riverpod 3은 실패를 `AsyncError`가 아니라 **`AsyncLoading`에 error를 실어서** 준다. `when`은 loading 분기를 먼저 태우므로 사용자에게는 **영원히 도는 스피너**만 남는다. 지도 화면에서 실제로 이 증상이 났고 위젯 테스트가 잡았다.
+
+→ `lib/core/ui/async_view.dart`의 `foldAsync`로 순서를 뒤집었다: **`hasError` → `hasValue` → loading.** 지도·지역목록·체크포인트목록 **세 화면 모두** 교체했다. M1·M2에서 통과했던 "데이터가 깨지면 화면에 원인을 드러낸다" 테스트는 우연히 통과한 것이었다.
+
+**두 번째 면**: 상위 프로바이더가 이 상태에 머물면 `ref.watch(상위.future)`를 await하는 하위 프로바이더에는 오류가 전파되지 않아 하위도 영구 로딩이 된다. → `pmTilesProvider`가 중간 프로바이더 대신 서비스를 직접 호출하도록 바꿨다.
+
+### 필수 시나리오 결과
+| 시나리오 | 결과 |
+|---|---|
+| 완전 오프라인 | ✅ **강화됨** — 지도까지 번들 에셋만으로 렌더된다. 위젯 테스트가 실제 PMTiles 아카이브로 `FlutterMap`+`VectorTileLayer` 렌더를 확인하고, 에셋이 파일로 꺼내진 것까지 검사 |
+| 간체·번체 폰트 렌더링 | ⚠️ 여전히 문자열 일치까지만 (실기 글리프는 D-03 결정 후 M6) |
+| 위치권한 거부 | ⬜ M4 — 현재 지도는 위치를 쓰지 않아 권한 없이 동작한다 |
+
+### M3 미해결
+- 지도에 **현재 위치 표시가 없다** (M4에서 geolocator 연동 + 권한 거부 UX).
+- 베이스맵 라벨의 로케일 전환(B-01)은 아직 구현하지 않았다 — 데이터는 확인됐고, Protomaps 테마의 라벨 필드를 로케일별로 바꾸는 작업이 남았다.
+- 릴리스 APK 크기 미측정 (M6).
+
+## M4 — (착수 시 기록)

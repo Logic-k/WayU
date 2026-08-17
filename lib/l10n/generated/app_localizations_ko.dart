@@ -57,6 +57,9 @@ class AppL10nKo extends AppL10n {
   String get checkpointsSectionTitle => '체크포인트';
 
   @override
+  String get mapSectionTitle => '지도';
+
+  @override
   String get difficultyEasy => '쉬움';
 
   @override

@@ -57,6 +57,9 @@ class AppL10nEn extends AppL10n {
   String get checkpointsSectionTitle => 'Checkpoints';
 
   @override
+  String get mapSectionTitle => 'Map';
+
+  @override
   String get difficultyEasy => 'Easy';
 
   @override

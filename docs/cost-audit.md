@@ -52,7 +52,8 @@ TourAPI는 콘텐츠마다 `cpyrhtDivCd`를 준다. **Type3 = 제1유형 + 변�
 
 | 항목 | 라이선스/조건 | 비용 | 비고 |
 |---|---|---|---|
-| Protomaps 일일 플래닛 빌드 추출본(.pmtiles) | ODbL(OSM) — 앱 내 저작자표시 "© OpenStreetMap contributors · Protomaps" 필수 | 0 | `pmtiles extract` 사용, OSM 타일서버 미접촉 |
+| Protomaps 일일 플래닛 빌드 추출본(.pmtiles) — **번들 완료 2.0 MB** | ODbL(OSM) — 앱 내 저작자표시 "© OpenStreetMap contributors · Protomaps" 필수 (`MapScreen`에 상시 노출, 테스트로 강제) | 0 | `pmtiles extract`로 원격 Range 요청, **OSM 타일서버 미접촉**. 절차: docs/pmtiles-pipeline.md |
+| go-pmtiles CLI 1.31.2 (개발기) | BSD-3 | 0 | 앱에 포함되지 않음 |
 | Protomaps basemap 테마 | CC0 | 0 | vector_map_tiles_pmtiles 내장 |
 | Noto Sans KR / SC / TC | SIL OFL 1.1 | 0 | D-03, 사람이 다운로드 |
 | 스탬프/AR 오버레이 이미지 | 자체 제작(SVG/PNG) 또는 CC0 | 0 | 유료 스톡 금지 |

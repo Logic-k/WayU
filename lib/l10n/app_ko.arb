@@ -55,6 +55,10 @@
 
   "coursesSectionTitle": "추천 코스",
   "checkpointsSectionTitle": "체크포인트",
+  "mapSectionTitle": "지도",
+  "@mapSectionTitle": {
+    "description": "오프라인 지도 화면 진입 버튼"
+  },
 
   "difficultyEasy": "쉬움",
   "difficultyNormal": "보통",

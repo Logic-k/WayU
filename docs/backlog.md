@@ -4,7 +4,7 @@
 
 | ID | 제안 | 근거/기대효과 | 의존 |
 |---|---|---|---|
-| B-01 | 지도 라벨 로케일 전환(Protomaps `name:zh-Hant` 등) | 중화권 FIT 스토리 강화 | D-01=A, M3 |
+| B-01 | 지도 라벨 로케일 전환(Protomaps `name:zh-Hant` 등) | 중화권 FIT 스토리 강화. **데이터 존재 확인됨**(M3 실측): 타일에 `name:ko/zh-Hans/zh-Hant/en` 모두 있음. 단 흰여울은 OSM에 중문 이름이 없어 효과가 지역별로 다름 | 테마의 라벨 필드 교체 작업 |
 | B-02 | vector_map_tiles 9/10 안정화 시 flutter_map 8 마이그레이션 | 최신 스택 | 외부 릴리스 |
 | B-03 | zxing2 순수 Dart QR 경로 | 비GMS 단말 100% 보장 | D-02 |
 | B-04 | 무장애 코스 자동 생성(KorWithService2) | 접근성·공공데이터 활용도↑ | M5 |

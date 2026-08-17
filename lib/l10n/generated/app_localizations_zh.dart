@@ -57,6 +57,9 @@ class AppL10nZh extends AppL10n {
   String get checkpointsSectionTitle => '打卡点';
 
   @override
+  String get mapSectionTitle => '地图';
+
+  @override
   String get difficultyEasy => '轻松';
 
   @override
@@ -140,6 +143,9 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get checkpointsSectionTitle => '打卡點';
+
+  @override
+  String get mapSectionTitle => '地圖';
 
   @override
   String get difficultyEasy => '輕鬆';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wayu/core/locale/app_locale.dart';
+import 'package:wayu/core/ui/async_view.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/features/regions/checkpoint_list_screen.dart';
@@ -28,9 +29,12 @@ class RegionListScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: regions.when(
+      // when()이 아니라 foldAsync — Riverpod 3의 "loading + error" 상태에서
+      // 오류가 가려지는 것을 막는다 (lib/core/ui/async_view.dart 참조).
+      body: foldAsync<List<Region>, Widget>(
+        regions,
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stack) => _ErrorView(error: error),
+        error: (Object error) => _ErrorView(error: error),
         data: (List<Region> data) => ListView(
           padding: const EdgeInsets.all(16),
           children: <Widget>[

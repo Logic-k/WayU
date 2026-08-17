@@ -53,6 +53,9 @@ flutter:
 
   assets:
     - assets/regions/
+    # 오프라인 지도 타일 (2.0 MB). 생성 절차: docs/pmtiles-pipeline.md
+    # © OpenStreetMap contributors (ODbL) · Protomaps Basemap (BSD)
+    - assets/tiles/wayu-busan.pmtiles
 
   # D-03 폰트 번들은 M6 전 결정. M1은 시스템 폰트 + fontFamilyFallback 사용.
   # fonts:
