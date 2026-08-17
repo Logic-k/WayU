@@ -127,6 +127,10 @@ void main() {
       findsNothing,
     );
     expect(find.textContaining('不提供该语言的解说'), findsOneWidget);
+    // ⭐ 휴무일도 중국어로 나와야 한다 — 한국어로 남으면 못 읽는다(실기 발견).
+    expect(find.textContaining('周一'), findsOneWidget);
+    expect(find.textContaining('中秋节'), findsOneWidget);
+    expect(find.textContaining('월,설,추석'), findsNothing);
   });
 
   testWidgets('⭐ 번체 사용자에게도 같은 사실을 번체 어휘로 말한다', (
@@ -141,6 +145,9 @@ void main() {
     // 번체판은 간체와 다른 낱말을 쓴다 (解說/應用 vs 解说/应用)
     expect(find.textContaining('不提供該語言的解說'), findsOneWidget);
     expect(find.textContaining('資料來源'), findsOneWidget);
+    // 번체 휴무일 — 간체와 자형이 다르다
+    expect(find.textContaining('週一'), findsOneWidget);
+    expect(find.textContaining('中秋節'), findsOneWidget);
   });
 
   testWidgets('⭐ 흰여울에는 해설사의 집이 없다고 밝히고 대안을 준다', (

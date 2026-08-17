@@ -154,8 +154,9 @@ class _GuideTile extends StatelessWidget {
             <String>[
               l10n.guideDistance(house.distanceTo(from).round()),
               if (hours.length >= 2) l10n.guideHours(hours.first, hours.last),
+              // 휴무일은 로케일 언어로 옮긴다 — 원본은 한국어만 준다.
               if (house.closedDays.isNotEmpty)
-                l10n.guideClosed(house.closedDays),
+                l10n.guideClosed(house.closedDaysIn(locale)),
             ].join(' · '),
             style: Theme.of(context).textTheme.labelSmall,
           ),

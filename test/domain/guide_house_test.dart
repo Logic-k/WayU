@@ -148,6 +148,50 @@ void main() {
     });
   });
 
+  group('⭐ 휴무일을 로케일 언어로 옮긴다', () {
+    // 실기 확인에서 간체 화면에 "월,설,추석"이 한국어로 그대로 남는 것을 발견했다.
+    // 중화권 FIT가 타깃인데 휴무일을 못 읽으면 현장에서 헛걸음한다.
+    test('간체·번체·영문으로 각각 옮긴다', () {
+      final GuideHouse h = data.near(gamcheon.bounds.center).first;
+      expect(h.closedDays, '월,설,추석', reason: '원본은 한국어다');
+
+      expect(h.closedDaysIn(AppLocale.ko), '월,설,추석');
+      expect(h.closedDaysIn(AppLocale.zhHans), '周一, 春节, 中秋节');
+      expect(h.closedDaysIn(AppLocale.zhHant), '週一, 春節, 中秋節');
+      expect(h.closedDaysIn(AppLocale.en), 'Mon, Lunar New Year, Chuseok');
+    });
+
+    test('간체와 번체가 서로 다른 자형을 쓴다', () {
+      final GuideHouse h = data.near(gamcheon.bounds.center).first;
+      expect(
+        h.closedDaysIn(AppLocale.zhHans),
+        isNot(h.closedDaysIn(AppLocale.zhHant)),
+      );
+    });
+
+    test('⭐ 모르는 토큰은 원문 그대로 남긴다 (없는 뜻을 지어내지 않는다)', () {
+      final GuideHouse h = GuideHouse.fromJson(<String, dynamic>{
+        'name': 'x',
+        'lat': 35.1,
+        'lng': 129.0,
+        'closedDays': '월,단오,셋째주 화요일',
+      });
+      final String zh = h.closedDaysIn(AppLocale.zhHans);
+      expect(zh, contains('周一'), reason: '아는 것은 옮긴다');
+      expect(zh, contains('단오'), reason: '모르는 것은 그대로 남긴다');
+      expect(zh, contains('셋째주 화요일'));
+    });
+
+    test('휴무일이 비면 빈 문자열이다', () {
+      final GuideHouse h = GuideHouse.fromJson(<String, dynamic>{
+        'name': 'x',
+        'lat': 35.1,
+        'lng': 129.0,
+      });
+      expect(h.closedDaysIn(AppLocale.zhHans), isEmpty);
+    });
+  });
+
   test('한국어는 데이터에 칼럼이 없어도 항상 제공으로 본다', () {
     // 원본은 외국어 3종(영·일·중)만 담는다. 문화관광해설사의 집은 국문이 기본이다.
     final GuideHouse noForeign = GuideHouse.fromJson(<String, dynamic>{

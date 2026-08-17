@@ -90,6 +90,55 @@ class GuideHouse {
 
   /// [from]까지의 거리(m).
   double distanceTo(LatLng from) => const Distance().distance(from, coord);
+
+  /// 휴무일을 [locale] 언어로 옮긴다.
+  ///
+  /// **왜 필요한가**: 원본 데이터는 한국어만 준다(`월,설,추석`). 중화권 FIT가
+  /// 타깃인데 휴무일을 못 읽으면 **현장에서 헛걸음한다** — 실기 확인에서 간체
+  /// 화면에 한국어가 그대로 남는 것을 보고 고쳤다.
+  ///
+  /// **모르는 토큰은 원문 그대로 남긴다.** 데이터가 바뀌어 새 값이 들어와도
+  /// 정보를 잃지 않고, 없는 뜻을 지어내지도 않는다(규칙 7).
+  ///
+  /// 지점 **이름은 번역하지 않는다** — 현장 표지판이 한국어이므로 한국어 이름이
+  /// 오히려 찾는 데 도움이 된다.
+  String closedDaysIn(AppLocale locale) {
+    if (closedDays.isEmpty) {
+      return '';
+    }
+    final Map<String, String>? table = _closedDayWords[locale];
+    if (table == null) {
+      return closedDays;
+    }
+    return closedDays
+        .split(',')
+        .map((String token) {
+          final String t = token.trim();
+          return table[t] ?? t;
+        })
+        .join(', ');
+  }
+
+  /// 원본에 실제로 등장하는 값은 `월,설,추석`과 `월,화,설,추석`뿐이다(23곳 실측).
+  /// 나머지 요일도 넣어 데이터가 늘어나도 대응한다.
+  static const Map<AppLocale, Map<String, String>> _closedDayWords =
+      <AppLocale, Map<String, String>>{
+        AppLocale.zhHans: <String, String>{
+          '월': '周一', '화': '周二', '수': '周三', '목': '周四',
+          '금': '周五', '토': '周六', '일': '周日',
+          '설': '春节', '추석': '中秋节',
+        },
+        AppLocale.zhHant: <String, String>{
+          '월': '週一', '화': '週二', '수': '週三', '목': '週四',
+          '금': '週五', '토': '週六', '일': '週日',
+          '설': '春節', '추석': '中秋節',
+        },
+        AppLocale.en: <String, String>{
+          '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu',
+          '금': 'Fri', '토': 'Sat', '일': 'Sun',
+          '설': 'Lunar New Year', '추석': 'Chuseok',
+        },
+      };
 }
 
 /// 번들된 해설사의 집 전체와 출처 정보.
