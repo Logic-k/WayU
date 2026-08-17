@@ -17,9 +17,11 @@
 
 **권장: [A].** 근거: 규칙 3을 가장 단순·재현 가능하게 충족하고, 4로케일 지도 라벨이 "중화권 FIT 타깃" 스토리를 지도 자체에서 증명. [B]는 [A]가 실기 렌더 실패 시 폴백(스택 교체 비용: pubspec 3줄 + 타일 레이어 위젯 1개).
 
-## D-02 QR 디코더 — ⚪ 기본값: mobile_scanner 7.4.0 (bundled ML Kit)
+## D-02 QR 디코더 — 🟢 **mobile_scanner 7.4.0 유지** (에뮬레이터 동작 확인, 비GMS 미확인)
 - 대안: `zxing2`(순수 Dart, Apache-2.0) + camera 프레임 직접 디코딩 (GMS 완전 무관, CPU 부담↑)
-- 조건: M4에서 비GMS 단말 확인 불가하면 문서에 "bundled ML Kit는 Play Services 런타임 불요(TODO(verify))" 남기고, zxing2 전환 절차를 backlog에 기록.
+- 2026-08-17 실기: 카메라 오픈 성공(`Opened CameraId-1 in 353ms`) → 프리뷰 표시. bundled ML Kit 경로가 동작한다.
+- **단 에뮬레이터에는 Play Services가 있어 비GMS 검증은 아니다** → `zxing2` 대안은 backlog B-03으로 유지.
+- 부수 발견: 프리뷰 첫 프레임까지 빈 화면이 길다 → `placeholderBuilder`로 대응(R-03).
 
 ## D-03 CJK 폰트 번들 — 🟢 **[B] 시스템 폰트 기본 + 조건부 번들** (2026-08-17 실기 근거로 확정)
 - [A] Noto Sans KR/SC/TC 전체 번들(OFL, ≈20~30 MB): 렌더 보장. 단 APK가 10배 이상 커진다
@@ -35,17 +37,24 @@
   3. 폰트 다운로드는 사람이 수행 → `assets/fonts/` (체크리스트에 조건부 항목으로 유지)
 - 남은 불확실성: 중저가·중화권 내수 실기 미확인. 이 조건이 해소되면 상태를 재검토한다.
 
-## D-04 영속화 방식 — ⚪ 기본값: hive_ce 박스에 JSON Map 저장(코드 생성 없음)
-- `GenerateAdapters`/build_runner는 M6 여권 모델이 복잡해지면 도입 검토. M1~M5는 `Box<Map>` + 수기 fromJson.
+## D-04 영속화 방식 — 🟢 **확정: `Box<Map>` + JSON, 코드 생성 없음** (M6 구현 완료)
+- `hive_ce`의 `GenerateAdapters`/build_runner는 도입하지 않았다. 여권 모델은 필드가 적고 변경도 드물어 빌드 단계를 늘리는 비용이 아깝다.
+- 여권과 설정을 **별도 박스**로 분리했다(`wayu_passport` / `wayu_settings`) — "여권 초기화"가 언어 선택까지 날려서는 안 된다.
+- 한 행이 깨져도 나머지 여권을 살린다(행 단위 파싱). 실제로 깨진 행을 넣어 테스트.
 
-## D-05 모델 코드 — ⚪ 기본값: 수기 immutable 클래스 + fromJson/toJson + validator
+## D-05 모델 코드 — 🟢 **확정: 수기 immutable 클래스 + fromJson/toJson + validator** (M1~M6 전부 이 방식)
 - freezed/json_serializable 미도입(의존성·빌드 단계 최소화). 스키마 테스트로 정합성 담보.
+- 결과: 코드 생성 단계가 0이라 `flutter gen-l10n` 하나만 기억하면 된다. 스키마 변경 시
+  파서와 validator를 손으로 고치는 비용은 실제로 문제가 되지 않았다.
 
-## D-06 LLM 공급자 — ⚪ 기본값: Gemini 무료 티어(AI Studio, 카드 불요), M5에서 실측
-- 대안: Groq / OpenRouter free / Cerebras. 앱은 공급자 무관 인터페이스(`LlmClient`)로 추상화, 응답 JSON 스키마 강제, 실패 시 규칙 기반 결과 그대로 출력.
+## D-06 LLM 공급자 — 🟢 **확정: Gemini 무료 티어 / `gemini-3.5-flash-lite` 버전 고정** (M5 실측)
+- 실측: RPM 15(API가 429 본문에 `quotaValue=15`로 명시), 4로케일 평균 1.4초. `-latest` 알리아스는
+  시간에 따라 동작이 바뀌어 출품물 재현성이 없으므로 **버전을 고정**했다.
+- 대안(미사용): Groq / OpenRouter free / Cerebras. 앱은 공급자 무관 인터페이스(`LlmClient`)로
+  추상화돼 있어 교체 비용이 낮다. 응답 JSON 스키마 강제, 실패 시 규칙 기반 결과 그대로 출력.
 - 규칙 4: 전송 payload = {locale, durationBucket, mobility, interests[], regionId, courseSummary(익명)} 만. 좌표·기기ID·체크인 이력 금지.
 
-## D-08 좌표 앵커: 부산명소정보 vs TourAPI — 🟡 승인 대기 (M2 시드 재배치에 필요)
+## D-08 좌표 앵커: 부산명소정보 vs TourAPI — 🟢 **[A] 확정** (2026-08-17 승인, M2에서 구현)
 
 두 공공데이터가 같은 마을에 대해 **약 250 m 떨어진 대표점**을 준다 (docs/verification.md M2 참조).
 
@@ -60,7 +69,7 @@
 근거: ① 공모전이 부산 데이터 활용을 보는 만큼 부산 소스를 1차로 세우는 것이 스토리에 맞고 ② TourAPI는 `locationBasedList2`로 **개별 지점**(해안터널·절영해안산책로 등) 좌표를 주므로 역할이 다르다. 두 값의 250 m 차이는 "마을 어디를 대표점으로 볼지"의 차이일 뿐 오류가 아니다.
 어느 쪽을 쓰든 개별 체크포인트는 현장 답사로 승격해야 하므로 이 결정은 **bounds와 초기 지도 중심**에만 영향한다.
 
-## D-09 중문 표기: 부산명소 vs TourAPI 불일치 — 🟡 승인 대기
+## D-09 중문 표기: 부산명소 vs TourAPI 불일치 — 🟢 **확정** (2026-08-17 승인, M2에서 구현)
 
 흰여울문화마을의 공식 중문 명칭이 기관마다 다르다:
 
@@ -75,7 +84,7 @@
 
 감천은 두 기관 모두 `甘川文化村`으로 일치 — 쟁점 없음.
 
-## D-10 `sourceRefs` 스키마 확장 — ⚪ 기본값: 로케일별 contentId 맵으로 변경
+## D-10 `sourceRefs` 스키마 확장 — 🟢 **확정: 로케일별 contentId 맵** (M2 구현 완료)
 
 TourAPI `contentid`가 로케일마다 다르다 (흰여울: Kor 2684712 / Chs 2949382 / Cht 2762965). 현재 스키마의 `sourceRefs.tourApiContentId`(단일 문자열)로는 표현할 수 없다.
 

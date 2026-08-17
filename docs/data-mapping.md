@@ -9,12 +9,15 @@
 | F2 | 간체 명칭·설명 | 부산명소정보 `getAttractionZhs` / TourAPI ChsService2 15101764 `searchKeyword2`·`detailCommon2` | title/overview→names.zh-Hans, story.zh-Hans | 시드 보강(오프라인 번들) | 🟡 |
 | F3 | 번체 명칭·설명 | 부산명소정보 `getAttractionZht` / TourAPI **ChtService2 15101769** | →names.zh-Hant, story.zh-Hant (간체 자형 변환 금지) | 시드 보강 | 🟡 |
 | F4 | 영문 명칭·설명 | 부산명소정보 `getAttractionEn` / TourAPI EngService2 15101753 | →names.en, story.en | 시드 보강 | 🟡 |
-| F5 | 코스 플래너 — 시간·난이도 가중치 | 부산 관광실태조사(체류시간·선호 활동) | 평균 체류시간→durationMin 기본값, 선호→interest 가중치 | 온디바이스 규칙 기반 | ⚪ TODO(verify: 데이터셋 ID) |
-| F6 | 혼잡 힌트(crowdHint) | 부산 빅데이터포털 유동인구(시간대별) | peak 시간대→crowdHint.peak, source | 시드에 정적 반영 + 플래너 회피 가중 | ⚪ TODO(verify) |
-| F7 | 코스 연결 교통(감천↔흰여울) | 부산버스정보(정류소·노선) | 최근접 정류소→course.transitHint | 온라인 시 표시, 오프라인은 시드 정적값 | ⚪ TODO(verify) |
-| F8 | 오프라인 지도 | OpenStreetMap(Protomaps 추출, ODbL) — 공공데이터 아님, 보조 | 타일 | 항상 | 🟡 |
-| F9 | 무장애 정보(accessibility 보강) | TourAPI 무장애 여행 정보 KorWithService2 15101897 | 경사·계단·휠체어→accessibility | 시드 보강 | ⚪ |
-| F10 | 체크인 반경 산정 | (자체) + 골목 GPS 오차 실측 | gpsRadiusM | M4 | — |
+| F5 | 코스 플래너 — 관심사·연령 가중치 | 부산광역시_관광실태조사 **15056572** (`getVisitorStatInfo2`) | byAge→youthShare, bySpend→관심사 가중치 | 온디바이스 규칙 기반 (`assets/planner/visitor_stats.json` 번들) | 🟢 실호출·번들 |
+| F6 | 혼잡 힌트(crowdHint) | 부산 빅데이터포털 유동인구(시간대별) | peak 시간대→crowdHint.peak, source | 시드에 정적 반영 + 플래너 회피 가중 | 🟡 **현재 값은 추정치** — 실태조사에 시간대별 혼잡도가 없다 |
+| F7 | 코스 연결 교통 | 부산명소정보 `TRFC_INFO` | 버스 노선·주차 정보 | 시드 보강 (부산버스정보 API 불필요) | 🟢 |
+| F8 | 오프라인 지도 | OpenStreetMap(Protomaps 추출, ODbL) — 공공데이터 아님, 보조 | 벡터 타일 2.0 MB | 항상 | 🟢 번들·실기 렌더 확인 |
+| F9 | 무장애 정보(accessibility 보강) | TourAPI 무장애 KorWithService2 **15101897** | 경사·계단·휠체어→accessibility | 시드 보강 | 🟢 등재 확인 (자동 반영은 미구현) |
+| F10 | 체크인 반경 산정 | (자체) + 골목 GPS 오차 실측 | gpsRadiusM + 정확도 가드 `min(75, 반경×2)` | M4 구현 | 🟢 |
+| F11 | 스탬프 여권·완주 인증서 | F1~F4 (지점 목록·코스 구성) + 출처 표기 | checkpointIds→완주 판정, dataAttribution→인증서 이미지에 각인 | M6 구현 | 🟢 |
+
+> 위 표는 **2026-08-17 최종 상태**다(M2 실호출 + M5/M6 구현 반영). 아래 절들은 검증 경과 기록이다.
 
 ## M2 실호출 검증 결과 (2026-08-17) — 상태 갱신
 
