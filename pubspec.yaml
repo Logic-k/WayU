@@ -53,6 +53,8 @@ flutter:
 
   assets:
     - assets/regions/
+    # 플래너 가중치 근거 — 부산 관광실태조사(15056572) 실측 발췌
+    - assets/planner/visitor_stats.json
     # 오프라인 지도 타일 (2.0 MB). 생성 절차: docs/pmtiles-pipeline.md
     # © OpenStreetMap contributors (ODbL) · Protomaps Basemap (BSD)
     - assets/tiles/wayu-busan.pmtiles

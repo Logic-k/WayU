@@ -98,5 +98,38 @@
   "checkinNoCompass": "這台裝置無法讀取方向，僅顯示距離",
   "checkinCameraDenied": "沒有相機權限，請在設定中開啟",
   "checkinCameraUnsupported": "這台裝置不支援掃描 QR Code",
-  "checkinCameraError": "無法開啟相機"
+  "checkinCameraError": "無法開啟相機",
+  "plannerTitle": "產生路線",
+  "plannerGenerate": "產生路線",
+  "plannerTimeLabel": "可用時間",
+  "plannerMobilityLabel": "步行條件",
+  "plannerMobilityAny": "階梯沒問題",
+  "plannerMobilityAvoidStairs": "盡量少階梯",
+  "plannerMobilityWheelchair": "僅無障礙通行",
+  "plannerInterestLabel": "興趣",
+  "plannerInterestPhoto": "拍照·觀景",
+  "plannerInterestFood": "美食·咖啡",
+  "plannerInterestHistory": "歷史·藝術",
+  "plannerInterestSea": "大海·散步",
+  "plannerInterestRest": "休息處",
+  "plannerResultSummary": "{stops} 處 · 約 {minutes} 分鐘 · 步行 {metres} 公尺",
+  "@plannerResultSummary": {
+    "placeholders": {
+      "stops": { "type": "int" },
+      "minutes": { "type": "int" },
+      "metres": { "type": "int" }
+    }
+  },
+  "plannerNoResult": "沒有符合條件的打卡點，請調整步行條件或時間",
+  "plannerNarrativeByAi": "這段說明由 AI 產生。路線本身由公共資料與規則決定",
+  "plannerReasonMobility": "已排除不符合步行條件的 {count} 處",
+  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "plannerReasonInterest": "已優先安排符合你興趣的打卡點",
+  "plannerReasonVisitorProfile": "已參考釜山觀光實態調查的訪客傾向",
+  "plannerReasonCrowd": "已降低目前擁擠的 {count} 處的順序",
+  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedTitle": "查看被排除的 {count} 處",
+  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedMobility": "{stairs} 階階梯或陡坡",
+  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
 }

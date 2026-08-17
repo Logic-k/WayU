@@ -6,6 +6,7 @@ import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/features/checkin/checkin_screen.dart';
 import 'package:wayu/features/map/map_screen.dart';
+import 'package:wayu/features/planner/planner_screen.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
 
 /// 지역의 코스·체크포인트 목록. 지도(M3)·체크인(M4) 전 단계의 스모크 화면.
@@ -39,6 +40,17 @@ class CheckpointListScreen extends ConsumerWidget {
           appBar: AppBar(
             title: Text(region.name.resolve(locale)),
             actions: <Widget>[
+              IconButton(
+                key: const ValueKey<String>('open-planner'),
+                tooltip: l10n.plannerTitle,
+                icon: const Icon(Icons.auto_awesome),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext context) =>
+                        PlannerScreen(region: region),
+                  ),
+                ),
+              ),
               IconButton(
                 key: const ValueKey<String>('open-region-map'),
                 tooltip: l10n.mapSectionTitle,

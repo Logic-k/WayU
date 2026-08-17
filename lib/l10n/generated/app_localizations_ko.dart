@@ -168,4 +168,80 @@ class AppL10nKo extends AppL10n {
 
   @override
   String get checkinCameraError => '카메라를 열 수 없습니다';
+
+  @override
+  String get plannerTitle => '코스 만들기';
+
+  @override
+  String get plannerGenerate => '코스 만들기';
+
+  @override
+  String get plannerTimeLabel => '쓸 수 있는 시간';
+
+  @override
+  String get plannerMobilityLabel => '보행 조건';
+
+  @override
+  String get plannerMobilityAny => '계단 괜찮아요';
+
+  @override
+  String get plannerMobilityAvoidStairs => '계단은 적게';
+
+  @override
+  String get plannerMobilityWheelchair => '휠체어로 갈 수 있는 곳';
+
+  @override
+  String get plannerInterestLabel => '관심사';
+
+  @override
+  String get plannerInterestPhoto => '사진·전망';
+
+  @override
+  String get plannerInterestFood => '먹거리·카페';
+
+  @override
+  String get plannerInterestHistory => '역사·예술';
+
+  @override
+  String get plannerInterestSea => '바다·산책';
+
+  @override
+  String get plannerInterestRest => '쉼터';
+
+  @override
+  String plannerResultSummary(int stops, int minutes, int metres) {
+    return '$stops곳 · 약 $minutes분 · 걷는 거리 ${metres}m';
+  }
+
+  @override
+  String get plannerNoResult => '조건에 맞는 지점이 없습니다. 보행 조건이나 시간을 조정해 보세요';
+
+  @override
+  String get plannerNarrativeByAi => 'AI가 붙인 설명입니다. 코스 자체는 공공데이터와 규칙으로 정해집니다';
+
+  @override
+  String plannerReasonMobility(int count) {
+    return '보행 조건에 맞지 않는 $count곳을 제외했습니다';
+  }
+
+  @override
+  String get plannerReasonInterest => '선택한 관심사에 맞는 지점을 앞세웠습니다';
+
+  @override
+  String get plannerReasonVisitorProfile => '부산 관광실태조사의 방문 성향을 반영했습니다';
+
+  @override
+  String plannerReasonCrowd(int count) {
+    return '지금 혼잡한 $count곳의 순서를 낮췄습니다';
+  }
+
+  @override
+  String plannerExcludedTitle(int count) {
+    return '제외된 $count곳 보기';
+  }
+
+  @override
+  String plannerExcludedMobility(int stairs) {
+    return '계단 $stairs개 또는 급경사';
+  }
 }

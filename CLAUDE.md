@@ -80,6 +80,12 @@ lib/features/map/     map_screen(FlutterMap + PMTiles 벡터 + 마커/폴리라�
 lib/domain/checkin/   checkin_logic(판정) · bearing_math(방위+기울기보정) · qr_payload
 lib/data/sensors/     heading_source(나침반→자력계 폴백) · location_source(권한 상태)
 lib/features/checkin/ checkin_controller · checkin_screen(라이트 AR) · qr_scan_sheet
+lib/domain/planner/    rule_based_planner(1계층 — 코스를 결정) · planner_service(2계층 합성)
+                       planner_request · planned_course · visitor_profile
+lib/data/llm/          llm_client(LlmPromptPayload = 프라이버시 경계) · gemini_llm_client
+lib/features/planner/  planner_screen(조건 입력 → 코스) · planner_providers
+assets/planner/        visitor_stats.json (관광실태조사 15056572 실측 발췌 — 플래너 가중치)
+tool/measure_llm.dart  무료 LLM 실측 (dart run, --burst N)
 assets/tiles/         wayu-busan.pmtiles (2.0 MB) ※ 생성 절차: docs/pmtiles-pipeline.md
 lib/features/         language(언어 선택) · regions(지역·체크포인트 목록)
 lib/l10n/             app_ko/app_zh(간체)/app_zh_Hant/app_en .arb → generated/
@@ -110,6 +116,15 @@ tool/enrich_seed.dart 시드 보강 진단 (dart run, --live로 실호출)
 - `getAttractionZhs`는 `UC_SEQ`를 **무시**한다 → 목록 받아 클라이언트에서 필터링(구현됨).
 - 오류는 `{"OpenAPI_ServiceResponse":{"cmmMsgHeader":...}}` JSON 또는 XML로 온다. 둘 다 처리(구현됨).
 - **`cpyrhtDivCd=Type3`은 변경금지** — overview 요약 금지. 값이 없으면 보수적으로 금지. docs/cost-audit.md §1-b
+
+## AI 2계층 규약 (M5)
+- **LLM은 코스를 바꾸지 못한다.** `RuleBasedPlanner`가 코스를 결정하고 LLM은 `narrative`만 채운다.
+  이 경계를 넘는 코드를 쓰지 말 것 — 무료 티어가 죽어도 제품이 살아야 한다(규칙 6·9).
+- **LLM에 나가는 것은 `LlmPromptPayload`에 담긴 것뿐이다**(규칙 4). 좌표·기기ID·체크인 이력 금지.
+  시간은 `short/medium/long` 구간값으로만. 필드를 늘리면 화이트리스트 테스트가 깨진다.
+- `privacyViolations()`가 전송 전 자체 점검하며 위반이면 **네트워크를 타지 않는다.**
+- 모델이 언어 지시를 무시하는 일이 흔하다 → `NarrativeLanguageCheck`로 걸러 설명문을 버린다.
+- API 키는 `--dart-define=GEMINI_API_KEY=...` 로만 주입. 헤더(`x-goog-api-key`)로 보내고 URL에 넣지 않는다.
 
 ## 작업 규약 (Claude Code)
 - 세션 시작 시 docs/plan.md §0 "현재 상태"와 docs/decisions.md의 미결 항목을 먼저 확인.

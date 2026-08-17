@@ -98,5 +98,38 @@
   "checkinNoCompass": "This device cannot read direction, so only distance is shown",
   "checkinCameraDenied": "Camera access is denied. Please allow it in Settings",
   "checkinCameraUnsupported": "QR scanning is not supported on this device",
-  "checkinCameraError": "Could not open the camera"
+  "checkinCameraError": "Could not open the camera",
+  "plannerTitle": "Build a course",
+  "plannerGenerate": "Build course",
+  "plannerTimeLabel": "Time available",
+  "plannerMobilityLabel": "Walking conditions",
+  "plannerMobilityAny": "Stairs are fine",
+  "plannerMobilityAvoidStairs": "Fewer stairs",
+  "plannerMobilityWheelchair": "Wheelchair accessible only",
+  "plannerInterestLabel": "Interests",
+  "plannerInterestPhoto": "Photos & views",
+  "plannerInterestFood": "Food & cafes",
+  "plannerInterestHistory": "History & art",
+  "plannerInterestSea": "Sea & walking",
+  "plannerInterestRest": "Rest stops",
+  "plannerResultSummary": "{stops} stops · about {minutes} min · {metres} m on foot",
+  "@plannerResultSummary": {
+    "placeholders": {
+      "stops": { "type": "int" },
+      "minutes": { "type": "int" },
+      "metres": { "type": "int" }
+    }
+  },
+  "plannerNoResult": "No stops match these conditions. Try adjusting mobility or time",
+  "plannerNarrativeByAi": "Written by AI. The course itself is decided by public data and rules",
+  "plannerReasonMobility": "Excluded {count} stops that do not match your walking conditions",
+  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "plannerReasonInterest": "Prioritised stops matching your interests",
+  "plannerReasonVisitorProfile": "Weighted by Busan tourism survey visitor patterns",
+  "plannerReasonCrowd": "Lowered {count} stops that are busy right now",
+  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedTitle": "See {count} excluded stops",
+  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedMobility": "{stairs} stairs or a steep slope",
+  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
 }

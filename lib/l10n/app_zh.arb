@@ -98,5 +98,38 @@
   "checkinNoCompass": "该设备无法读取方向，仅显示距离",
   "checkinCameraDenied": "没有摄像头权限，请在设置中开启",
   "checkinCameraUnsupported": "该设备不支持扫描二维码",
-  "checkinCameraError": "无法打开摄像头"
+  "checkinCameraError": "无法打开摄像头",
+  "plannerTitle": "生成路线",
+  "plannerGenerate": "生成路线",
+  "plannerTimeLabel": "可用时间",
+  "plannerMobilityLabel": "步行条件",
+  "plannerMobilityAny": "台阶没问题",
+  "plannerMobilityAvoidStairs": "尽量少台阶",
+  "plannerMobilityWheelchair": "仅无障碍通行",
+  "plannerInterestLabel": "兴趣",
+  "plannerInterestPhoto": "拍照·观景",
+  "plannerInterestFood": "美食·咖啡",
+  "plannerInterestHistory": "历史·艺术",
+  "plannerInterestSea": "大海·散步",
+  "plannerInterestRest": "休息处",
+  "plannerResultSummary": "{stops} 处 · 约 {minutes} 分钟 · 步行 {metres} 米",
+  "@plannerResultSummary": {
+    "placeholders": {
+      "stops": { "type": "int" },
+      "minutes": { "type": "int" },
+      "metres": { "type": "int" }
+    }
+  },
+  "plannerNoResult": "没有符合条件的打卡点，请调整步行条件或时间",
+  "plannerNarrativeByAi": "此段说明由 AI 生成。路线本身由公共数据与规则决定",
+  "plannerReasonMobility": "已排除不符合步行条件的 {count} 处",
+  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "plannerReasonInterest": "已优先安排符合你兴趣的打卡点",
+  "plannerReasonVisitorProfile": "已参考釜山观光实态调查的访客倾向",
+  "plannerReasonCrowd": "已降低当前拥挤的 {count} 处的顺序",
+  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedTitle": "查看被排除的 {count} 处",
+  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "plannerExcludedMobility": "{stairs} 级台阶或陡坡",
+  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
 }

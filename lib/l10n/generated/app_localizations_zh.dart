@@ -166,6 +166,82 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get checkinCameraError => '无法打开摄像头';
+
+  @override
+  String get plannerTitle => '生成路线';
+
+  @override
+  String get plannerGenerate => '生成路线';
+
+  @override
+  String get plannerTimeLabel => '可用时间';
+
+  @override
+  String get plannerMobilityLabel => '步行条件';
+
+  @override
+  String get plannerMobilityAny => '台阶没问题';
+
+  @override
+  String get plannerMobilityAvoidStairs => '尽量少台阶';
+
+  @override
+  String get plannerMobilityWheelchair => '仅无障碍通行';
+
+  @override
+  String get plannerInterestLabel => '兴趣';
+
+  @override
+  String get plannerInterestPhoto => '拍照·观景';
+
+  @override
+  String get plannerInterestFood => '美食·咖啡';
+
+  @override
+  String get plannerInterestHistory => '历史·艺术';
+
+  @override
+  String get plannerInterestSea => '大海·散步';
+
+  @override
+  String get plannerInterestRest => '休息处';
+
+  @override
+  String plannerResultSummary(int stops, int minutes, int metres) {
+    return '$stops 处 · 约 $minutes 分钟 · 步行 $metres 米';
+  }
+
+  @override
+  String get plannerNoResult => '没有符合条件的打卡点，请调整步行条件或时间';
+
+  @override
+  String get plannerNarrativeByAi => '此段说明由 AI 生成。路线本身由公共数据与规则决定';
+
+  @override
+  String plannerReasonMobility(int count) {
+    return '已排除不符合步行条件的 $count 处';
+  }
+
+  @override
+  String get plannerReasonInterest => '已优先安排符合你兴趣的打卡点';
+
+  @override
+  String get plannerReasonVisitorProfile => '已参考釜山观光实态调查的访客倾向';
+
+  @override
+  String plannerReasonCrowd(int count) {
+    return '已降低当前拥挤的 $count 处的顺序';
+  }
+
+  @override
+  String plannerExcludedTitle(int count) {
+    return '查看被排除的 $count 处';
+  }
+
+  @override
+  String plannerExcludedMobility(int stairs) {
+    return '$stairs 级台阶或陡坡';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -330,4 +406,80 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get checkinCameraError => '無法開啟相機';
+
+  @override
+  String get plannerTitle => '產生路線';
+
+  @override
+  String get plannerGenerate => '產生路線';
+
+  @override
+  String get plannerTimeLabel => '可用時間';
+
+  @override
+  String get plannerMobilityLabel => '步行條件';
+
+  @override
+  String get plannerMobilityAny => '階梯沒問題';
+
+  @override
+  String get plannerMobilityAvoidStairs => '盡量少階梯';
+
+  @override
+  String get plannerMobilityWheelchair => '僅無障礙通行';
+
+  @override
+  String get plannerInterestLabel => '興趣';
+
+  @override
+  String get plannerInterestPhoto => '拍照·觀景';
+
+  @override
+  String get plannerInterestFood => '美食·咖啡';
+
+  @override
+  String get plannerInterestHistory => '歷史·藝術';
+
+  @override
+  String get plannerInterestSea => '大海·散步';
+
+  @override
+  String get plannerInterestRest => '休息處';
+
+  @override
+  String plannerResultSummary(int stops, int minutes, int metres) {
+    return '$stops 處 · 約 $minutes 分鐘 · 步行 $metres 公尺';
+  }
+
+  @override
+  String get plannerNoResult => '沒有符合條件的打卡點，請調整步行條件或時間';
+
+  @override
+  String get plannerNarrativeByAi => '這段說明由 AI 產生。路線本身由公共資料與規則決定';
+
+  @override
+  String plannerReasonMobility(int count) {
+    return '已排除不符合步行條件的 $count 處';
+  }
+
+  @override
+  String get plannerReasonInterest => '已優先安排符合你興趣的打卡點';
+
+  @override
+  String get plannerReasonVisitorProfile => '已參考釜山觀光實態調查的訪客傾向';
+
+  @override
+  String plannerReasonCrowd(int count) {
+    return '已降低目前擁擠的 $count 處的順序';
+  }
+
+  @override
+  String plannerExcludedTitle(int count) {
+    return '查看被排除的 $count 處';
+  }
+
+  @override
+  String plannerExcludedMobility(int stairs) {
+    return '$stairs 階階梯或陡坡';
+  }
 }

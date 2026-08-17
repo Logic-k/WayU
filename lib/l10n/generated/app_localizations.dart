@@ -381,6 +381,138 @@ abstract class AppL10n {
   /// In ko, this message translates to:
   /// **'카메라를 열 수 없습니다'**
   String get checkinCameraError;
+
+  /// No description provided for @plannerTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'코스 만들기'**
+  String get plannerTitle;
+
+  /// No description provided for @plannerGenerate.
+  ///
+  /// In ko, this message translates to:
+  /// **'코스 만들기'**
+  String get plannerGenerate;
+
+  /// No description provided for @plannerTimeLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'쓸 수 있는 시간'**
+  String get plannerTimeLabel;
+
+  /// No description provided for @plannerMobilityLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'보행 조건'**
+  String get plannerMobilityLabel;
+
+  /// No description provided for @plannerMobilityAny.
+  ///
+  /// In ko, this message translates to:
+  /// **'계단 괜찮아요'**
+  String get plannerMobilityAny;
+
+  /// No description provided for @plannerMobilityAvoidStairs.
+  ///
+  /// In ko, this message translates to:
+  /// **'계단은 적게'**
+  String get plannerMobilityAvoidStairs;
+
+  /// No description provided for @plannerMobilityWheelchair.
+  ///
+  /// In ko, this message translates to:
+  /// **'휠체어로 갈 수 있는 곳'**
+  String get plannerMobilityWheelchair;
+
+  /// No description provided for @plannerInterestLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'관심사'**
+  String get plannerInterestLabel;
+
+  /// No description provided for @plannerInterestPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진·전망'**
+  String get plannerInterestPhoto;
+
+  /// No description provided for @plannerInterestFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹거리·카페'**
+  String get plannerInterestFood;
+
+  /// No description provided for @plannerInterestHistory.
+  ///
+  /// In ko, this message translates to:
+  /// **'역사·예술'**
+  String get plannerInterestHistory;
+
+  /// No description provided for @plannerInterestSea.
+  ///
+  /// In ko, this message translates to:
+  /// **'바다·산책'**
+  String get plannerInterestSea;
+
+  /// No description provided for @plannerInterestRest.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터'**
+  String get plannerInterestRest;
+
+  /// No description provided for @plannerResultSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{stops}곳 · 약 {minutes}분 · 걷는 거리 {metres}m'**
+  String plannerResultSummary(int stops, int minutes, int metres);
+
+  /// No description provided for @plannerNoResult.
+  ///
+  /// In ko, this message translates to:
+  /// **'조건에 맞는 지점이 없습니다. 보행 조건이나 시간을 조정해 보세요'**
+  String get plannerNoResult;
+
+  /// No description provided for @plannerNarrativeByAi.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 붙인 설명입니다. 코스 자체는 공공데이터와 규칙으로 정해집니다'**
+  String get plannerNarrativeByAi;
+
+  /// No description provided for @plannerReasonMobility.
+  ///
+  /// In ko, this message translates to:
+  /// **'보행 조건에 맞지 않는 {count}곳을 제외했습니다'**
+  String plannerReasonMobility(int count);
+
+  /// No description provided for @plannerReasonInterest.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 관심사에 맞는 지점을 앞세웠습니다'**
+  String get plannerReasonInterest;
+
+  /// No description provided for @plannerReasonVisitorProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'부산 관광실태조사의 방문 성향을 반영했습니다'**
+  String get plannerReasonVisitorProfile;
+
+  /// No description provided for @plannerReasonCrowd.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 혼잡한 {count}곳의 순서를 낮췄습니다'**
+  String plannerReasonCrowd(int count);
+
+  /// No description provided for @plannerExcludedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'제외된 {count}곳 보기'**
+  String plannerExcludedTitle(int count);
+
+  /// No description provided for @plannerExcludedMobility.
+  ///
+  /// In ko, this message translates to:
+  /// **'계단 {stairs}개 또는 급경사'**
+  String plannerExcludedMobility(int stairs);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

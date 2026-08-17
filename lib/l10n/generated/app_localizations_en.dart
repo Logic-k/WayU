@@ -177,4 +177,84 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get checkinCameraError => 'Could not open the camera';
+
+  @override
+  String get plannerTitle => 'Build a course';
+
+  @override
+  String get plannerGenerate => 'Build course';
+
+  @override
+  String get plannerTimeLabel => 'Time available';
+
+  @override
+  String get plannerMobilityLabel => 'Walking conditions';
+
+  @override
+  String get plannerMobilityAny => 'Stairs are fine';
+
+  @override
+  String get plannerMobilityAvoidStairs => 'Fewer stairs';
+
+  @override
+  String get plannerMobilityWheelchair => 'Wheelchair accessible only';
+
+  @override
+  String get plannerInterestLabel => 'Interests';
+
+  @override
+  String get plannerInterestPhoto => 'Photos & views';
+
+  @override
+  String get plannerInterestFood => 'Food & cafes';
+
+  @override
+  String get plannerInterestHistory => 'History & art';
+
+  @override
+  String get plannerInterestSea => 'Sea & walking';
+
+  @override
+  String get plannerInterestRest => 'Rest stops';
+
+  @override
+  String plannerResultSummary(int stops, int minutes, int metres) {
+    return '$stops stops · about $minutes min · $metres m on foot';
+  }
+
+  @override
+  String get plannerNoResult =>
+      'No stops match these conditions. Try adjusting mobility or time';
+
+  @override
+  String get plannerNarrativeByAi =>
+      'Written by AI. The course itself is decided by public data and rules';
+
+  @override
+  String plannerReasonMobility(int count) {
+    return 'Excluded $count stops that do not match your walking conditions';
+  }
+
+  @override
+  String get plannerReasonInterest =>
+      'Prioritised stops matching your interests';
+
+  @override
+  String get plannerReasonVisitorProfile =>
+      'Weighted by Busan tourism survey visitor patterns';
+
+  @override
+  String plannerReasonCrowd(int count) {
+    return 'Lowered $count stops that are busy right now';
+  }
+
+  @override
+  String plannerExcludedTitle(int count) {
+    return 'See $count excluded stops';
+  }
+
+  @override
+  String plannerExcludedMobility(int stairs) {
+    return '$stairs stairs or a steep slope';
+  }
 }

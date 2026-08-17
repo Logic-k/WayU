@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "source": "busan-tourstat:15056572",
+  "sourceName": "부산광역시_관광실태조사 통계정보 서비스 (getVisitorStatInfo2)",
+  "fetchedAt": "2026-08-17",
+  "note": "실호출 결과(26개 관광지) 중 대상 두 마을만 발췌. 갱신주기 연 1회이므로 번들해 오프라인에서 쓴다. 내국인 방문객 기준.",
+  "regions": {
+    "huinnyeoul": {
+      "spot": "흰여울문화마을",
+      "byAge": {
+        "teens": 14523,
+        "twenties": 59763,
+        "thirties": 53732,
+        "forties": 53497,
+        "fifties": 49780,
+        "sixties": 43668
+      },
+      "bySpend": {
+        "entertainment": 469941041,
+        "sports": 117239978,
+        "distribution": 77453651,
+        "grocery": 28721753,
+        "beauty": 26480852,
+        "clothing": 9420935,
+        "service": 6168411,
+        "medical": 0,
+        "edu": 0,
+        "travel": 0,
+        "electronic": 0,
+        "oiling": 0,
+        "car": 0,
+        "online": 0
+      }
+    },
+    "gamcheon": {
+      "spot": "감천문화마을",
+      "byAge": {
+        "teens": 14367,
+        "twenties": 38767,
+        "thirties": 35328,
+        "forties": 42599,
+        "fifties": 36946,
+        "sixties": 29615
+      },
+      "bySpend": {
+        "distribution": 513495327,
+        "entertainment": 212284232,
+        "grocery": 173970977,
+        "clothing": 160144599,
+        "sports": 103252640,
+        "edu": 60518765,
+        "medical": 60307182,
+        "beauty": 33826994,
+        "service": 28450666,
+        "electronic": 23205510,
+        "travel": 0,
+        "oiling": 0,
+        "car": 0,
+        "online": 0
+      }
+    }
+  }
+}
