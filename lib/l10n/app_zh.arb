@@ -99,6 +99,14 @@
   "checkinCameraDenied": "没有摄像头权限，请在设置中开启",
   "checkinCameraUnsupported": "该设备不支持扫描二维码",
   "checkinCameraError": "无法打开摄像头",
+  "checkinCameraPreparing": "正在准备摄像头…",
+  "checkinCameraUnavailable": "无法使用摄像头，仅显示距离与方向",
+  "checkinQrAimHint": "请将二维码对准框内",
+  "checkinArrived": "已到达",
+
+  "mapTapMarkerHint": "点击地点即可查看名称",
+  "mapCloseLabel": "关闭",
+
   "plannerTitle": "生成路线",
   "plannerGenerate": "生成路线",
   "plannerTimeLabel": "可用时间",
@@ -122,6 +130,8 @@
   },
   "plannerNoResult": "没有符合条件的打卡点，请调整步行条件或时间",
   "plannerNarrativeByAi": "此段说明由 AI 生成。路线本身由公共数据与规则决定",
+  "plannerNarrativeOff": "本路线仅由公共数据与规则生成，未使用 AI 文案",
+  "plannerNarrativeFailed": "未能获取 AI 文案，路线仍可照常使用",
   "plannerReasonMobility": "已排除不符合步行条件的 {count} 处",
   "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
   "plannerReasonInterest": "已优先安排符合你兴趣的打卡点",

@@ -170,6 +170,24 @@ class AppL10nKo extends AppL10n {
   String get checkinCameraError => '카메라를 열 수 없습니다';
 
   @override
+  String get checkinCameraPreparing => '카메라를 준비하고 있습니다…';
+
+  @override
+  String get checkinCameraUnavailable => '카메라를 쓸 수 없어 거리와 방향만 안내합니다';
+
+  @override
+  String get checkinQrAimHint => 'QR을 사각형 안에 맞춰 주세요';
+
+  @override
+  String get checkinArrived => '도착했습니다';
+
+  @override
+  String get mapTapMarkerHint => '지점을 누르면 이름이 보입니다';
+
+  @override
+  String get mapCloseLabel => '닫기';
+
+  @override
   String get plannerTitle => '코스 만들기';
 
   @override
@@ -218,6 +236,12 @@ class AppL10nKo extends AppL10n {
 
   @override
   String get plannerNarrativeByAi => 'AI가 붙인 설명입니다. 코스 자체는 공공데이터와 규칙으로 정해집니다';
+
+  @override
+  String get plannerNarrativeOff => 'AI 설명문 없이 공공데이터와 규칙만으로 만든 코스입니다';
+
+  @override
+  String get plannerNarrativeFailed => 'AI 설명문을 받지 못했습니다. 코스는 그대로 쓸 수 있습니다';
 
   @override
   String plannerReasonMobility(int count) {

@@ -168,6 +168,24 @@ class AppL10nZh extends AppL10n {
   String get checkinCameraError => '无法打开摄像头';
 
   @override
+  String get checkinCameraPreparing => '正在准备摄像头…';
+
+  @override
+  String get checkinCameraUnavailable => '无法使用摄像头，仅显示距离与方向';
+
+  @override
+  String get checkinQrAimHint => '请将二维码对准框内';
+
+  @override
+  String get checkinArrived => '已到达';
+
+  @override
+  String get mapTapMarkerHint => '点击地点即可查看名称';
+
+  @override
+  String get mapCloseLabel => '关闭';
+
+  @override
   String get plannerTitle => '生成路线';
 
   @override
@@ -216,6 +234,12 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get plannerNarrativeByAi => '此段说明由 AI 生成。路线本身由公共数据与规则决定';
+
+  @override
+  String get plannerNarrativeOff => '本路线仅由公共数据与规则生成，未使用 AI 文案';
+
+  @override
+  String get plannerNarrativeFailed => '未能获取 AI 文案，路线仍可照常使用';
 
   @override
   String plannerReasonMobility(int count) {
@@ -408,6 +432,24 @@ class AppL10nZhHant extends AppL10nZh {
   String get checkinCameraError => '無法開啟相機';
 
   @override
+  String get checkinCameraPreparing => '正在啟動相機…';
+
+  @override
+  String get checkinCameraUnavailable => '無法使用相機，僅顯示距離與方向';
+
+  @override
+  String get checkinQrAimHint => '請將 QR Code 對準框內';
+
+  @override
+  String get checkinArrived => '已抵達';
+
+  @override
+  String get mapTapMarkerHint => '點選地點即可查看名稱';
+
+  @override
+  String get mapCloseLabel => '關閉';
+
+  @override
   String get plannerTitle => '產生路線';
 
   @override
@@ -456,6 +498,12 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get plannerNarrativeByAi => '這段說明由 AI 產生。路線本身由公共資料與規則決定';
+
+  @override
+  String get plannerNarrativeOff => '本路線僅由公共資料與規則產生，未使用 AI 文案';
+
+  @override
+  String get plannerNarrativeFailed => '未能取得 AI 文案，路線仍可照常使用';
 
   @override
   String plannerReasonMobility(int count) {

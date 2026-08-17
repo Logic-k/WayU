@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:wayu/data/sensors/location_source.dart';
 
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/features/checkin/checkin_controller.dart';
+import 'package:wayu/features/checkin/camera_preview_view.dart';
 import 'package:wayu/features/checkin/checkin_screen.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
 
@@ -45,6 +47,7 @@ Widget _app({
   required Checkpoint checkpoint,
   required LocationSource location,
   HeadingSource? heading,
+  Future<List<CameraDescription>> Function()? cameras,
 }) => ProviderScope(
   overrides: [
     locationSourceProvider.overrideWithValue(location),
@@ -57,9 +60,23 @@ Widget _app({
     localizationsDelegates: AppL10n.localizationsDelegates,
     supportedLocales: AppL10n.supportedLocales,
     locale: const Locale('ko'),
-    home: CheckinScreen(region: region, checkpoint: checkpoint),
+    home: CheckinScreen(
+      region: region,
+      checkpoint: checkpoint,
+      // 기본은 "카메라 없음" — 테스트 환경에는 카메라 플러그인이 없다.
+      // 실제 `availableCameras()`를 부르면 플랫폼 채널에 의존해 불안정해진다.
+      camerasResolver: cameras ?? () async => <CameraDescription>[],
+    ),
   ),
 );
+
+/// 체크포인트에서 정확히 [metres]만큼 북쪽으로 떨어진 좌표.
+///
+/// 위도를 `metres / 111320`으로 더하는 근사를 쓰면 화면에 뜨는 거리가 300m가
+/// 아니라 299m로 나온다(측지 거리와 다르다) — 그래서 실제 판정과 같은
+/// `Distance`로 계산한다.
+LatLng _northOf(LatLng p, double metres) =>
+    const Distance().offset(p, metres, 0);
 
 LocationFix _fixAt(LatLng p, double accuracy) =>
     LocationFix(position: p, accuracyM: accuracy, at: DateTime(2026, 8, 17));
@@ -217,14 +234,15 @@ void main() {
       );
     });
 
-    testWidgets('방위가 있으면 화살표를 그린다', (WidgetTester tester) async {
+    testWidgets('방위가 있고 아직 멀면 화살표를 그린다', (WidgetTester tester) async {
       await tester.pumpWidget(
         _app(
           region: region,
           checkpoint: tunnel,
           location: FakeLocationSource(
             availability: LocationAvailability.granted,
-            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 8)],
+            // 200m 떨어진 지점 — 방위가 의미 있는 거리
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 200), 8)],
           ),
           heading: _FixedHeading(90, HeadingMode.compass),
         ),
@@ -236,19 +254,158 @@ void main() {
     });
   });
 
-  testWidgets('카메라 프리뷰 자리에는 안내 문구가 남는다 (권한 없어도 화면이 비지 않게)', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        region: region,
-        checkpoint: tunnel,
-        location: FakeLocationSource(availability: LocationAvailability.denied),
-      ),
-    );
-    await tester.pumpAndSettle();
+  group('⭐ R-09: 목표에 도착하면 방위 화살표를 지운다', () {
+    testWidgets('0m에서는 화살표 대신 도착 표시를 낸다', (WidgetTester tester) async {
+      // 0m에서 북쪽을 가리키는 화살표는 사용자를 헷갈리게 한다(실기 확인).
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 5)],
+          ),
+          heading: _FixedHeading(0, HeadingMode.compass),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('카메라를 체크포인트 방향으로'), findsOneWidget);
+      expect(find.byIcon(Icons.navigation), findsNothing, reason: '화살표를 지운다');
+      expect(find.text('도착했습니다'), findsOneWidget, reason: '자리를 비워두지 않는다');
+      expect(find.text('체크인 완료'), findsOneWidget);
+    });
+
+    testWidgets('GPS 오차보다 가까우면 화살표를 믿지 않는다', (WidgetTester tester) async {
+      // 20m 떨어졌지만 오차가 ±40m면 방향을 말할 근거가 없다.
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 20), 40)],
+          ),
+          heading: _FixedHeading(0, HeadingMode.compass),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.navigation), findsNothing);
+    });
+  });
+
+  group('⭐ R-05: 라이트 AR 카메라', () {
+    testWidgets('카메라가 없으면 사실을 말하고 거리·QR은 그대로 동작한다', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 300), 8)],
+          ),
+          heading: _FixedHeading(0, HeadingMode.compass),
+          cameras: () async => <CameraDescription>[],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('camera-unavailable')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('카메라를 쓸 수 없어'), findsOneWidget);
+      // 프리뷰가 없어도 나머지는 살아 있다
+      expect(find.byIcon(Icons.navigation), findsOneWidget, reason: '방위 유지');
+      expect(find.textContaining('300m'), findsOneWidget, reason: '거리 유지');
+      expect(
+        find.byKey(const ValueKey<String>('open-qr-scanner')),
+        findsOneWidget,
+        reason: '규칙 5 — QR 경로는 항상 동급',
+      );
+    });
+
+    testWidgets('⭐ QR 스캐너를 열면 AR 프리뷰가 카메라를 놓는다', (
+      WidgetTester tester,
+    ) async {
+      // 카메라를 두 번 열면 실기에서 UI가 통째로 멈췄다(실측). 스캐너가
+      // 뜨는 동안 AR 프리뷰는 카메라를 잡고 있어서는 안 된다.
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 300), 8)],
+          ),
+          heading: _FixedHeading(0, HeadingMode.compass),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      bool previewEnabled() => tester
+          .widget<LiveCameraPreview>(find.byType(LiveCameraPreview))
+          .enabled;
+
+      expect(previewEnabled(), isTrue, reason: '평소에는 AR 프리뷰가 카메라를 쓴다');
+
+      await tester.tap(find.byKey(const ValueKey<String>('open-qr-scanner')));
+      // 스캐너를 띄우기 전에 프리뷰를 먼저 내린다 — 그 사이 프레임에서 확인.
+      await tester.pump();
+
+      expect(
+        previewEnabled(),
+        isFalse,
+        reason: '스캐너가 열릴 때 AR 프리뷰는 카메라를 놓아야 한다 (동시 점유 = 실기 멈춤)',
+      );
+
+      // 양보 대기 타이머(250ms)를 흘려보내고 시트를 닫아 트리를 정리한다.
+      // 남겨두면 "A Timer is still pending"으로 테스트가 깨진다.
+      //
+      // 여기서 `pumpAndSettle`을 쓰면 안 된다 — 스캐너의 준비 중 스피너가
+      // 계속 프레임을 요청해 영구 대기한다(CLAUDE.md의 지도 위젯 함정과 같다).
+      await tester.pump(const Duration(milliseconds: 400));
+      // 시트 진입 애니메이션을 끝까지 돌린다. 한 번만 pump하면 시트가 아직
+      // 화면 아래에 있어 닫기 버튼이 히트 테스트에 걸리지 않는다(실측).
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.tap(find.byKey(const ValueKey<String>('close-qr-scanner')));
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(
+        previewEnabled(),
+        isTrue,
+        reason: '스캐너를 닫으면 카메라를 다시 잡는다',
+      );
+    });
+
+    testWidgets('카메라 조회가 던져도 화면이 죽지 않는다', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 6)],
+          ),
+          // 일부러 **Error**를 던진다 — `on Exception catch`로는 안 잡힌다.
+          // 이 프로젝트에서 이미 한 번 당한 함정이라 회귀로 고정한다.
+          cameras: () async => throw StateError('카메라 플러그인 없음'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('camera-unavailable')),
+        findsOneWidget,
+      );
+      expect(find.text('체크인 완료'), findsOneWidget, reason: '체크인은 계속된다');
+    });
   });
 
   group('QR 판정이 화면에 반영된다', () {

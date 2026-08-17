@@ -21,10 +21,19 @@
 - 대안: `zxing2`(순수 Dart, Apache-2.0) + camera 프레임 직접 디코딩 (GMS 완전 무관, CPU 부담↑)
 - 조건: M4에서 비GMS 단말 확인 불가하면 문서에 "bundled ML Kit는 Play Services 런타임 불요(TODO(verify))" 남기고, zxing2 전환 절차를 backlog에 기록.
 
-## D-03 CJK 폰트 번들 — 🟡 M6 전 결정 (M1은 시스템 폰트 + fontFamilyFallback으로 진행 — 승인됨)
-- [A] Noto Sans KR/SC/TC 전체 번들(OFL, ≈20~30 MB): 오프라인·비GMS 단말에서 간체·번체·한글 렌더 보장(규칙 6·9)
-- [B] 시스템 폰트 + `fontFamilyFallback`: APK 작음, 단말 의존(중국 내수 단말에 한글 글리프 누락 가능)
-- 권장 [A]. 폰트 파일 다운로드는 사람이 수행(체크리스트) → `assets/fonts/`.
+## D-03 CJK 폰트 번들 — 🟢 **[B] 시스템 폰트 기본 + 조건부 번들** (2026-08-17 실기 근거로 확정)
+- [A] Noto Sans KR/SC/TC 전체 번들(OFL, ≈20~30 MB): 렌더 보장. 단 APK가 10배 이상 커진다
+- [B] 시스템 폰트 + `fontFamilyFallback`: APK 작음, 단말 의존
+- **결정: [B].** 근거 — 에뮬레이터 실행에서 4로케일 전부 **두부(tofu) 0개**로 렌더됐다
+  (docs/verification.md「실기 검증」①, 스크린샷 01~05). 한글·간체·번체·영문이 한 화면에
+  섞인 언어 선택 화면도 정상. 권장을 [A]에서 [B]로 **뒤집은 것은 실측 결과 때문**이다.
+- **단, 무조건 [B]가 아니다.** 검증 단말은 Android 16 Pixel 계열 이미지로 Noto CJK 3종이
+  시스템에 포함돼 있다. **중국·대만 내수 단말은 번체 또는 한글 글리프가 빠질 수 있다.**
+  따라서 운용 규칙은:
+  1. 기본은 시스템 폰트 + `fontFamilyFallback`(번들 0 MB)
+  2. 두부가 **실제로 확인된 단말**이 나오면 그 스크립트 1종만 서브셋 번들 (전체 3종 번들 금지)
+  3. 폰트 다운로드는 사람이 수행 → `assets/fonts/` (체크리스트에 조건부 항목으로 유지)
+- 남은 불확실성: 중저가·중화권 내수 실기 미확인. 이 조건이 해소되면 상태를 재검토한다.
 
 ## D-04 영속화 방식 — ⚪ 기본값: hive_ce 박스에 JSON Map 저장(코드 생성 없음)
 - `GenerateAdapters`/build_runner는 M6 여권 모델이 복잡해지면 도입 검토. M1~M5는 `Box<Map>` + 수기 fromJson.

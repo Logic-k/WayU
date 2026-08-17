@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wayu/core/locale/app_locale.dart';
@@ -7,6 +8,7 @@ import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/data/sensors/location_source.dart';
 import 'package:wayu/domain/checkin/checkin_logic.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/features/checkin/camera_preview_view.dart';
 import 'package:wayu/features/checkin/checkin_controller.dart';
 import 'package:wayu/features/checkin/qr_scan_sheet.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
@@ -20,11 +22,16 @@ class CheckinScreen extends ConsumerStatefulWidget {
   const CheckinScreen({
     required this.region,
     required this.checkpoint,
+    this.camerasResolver,
     super.key,
   });
 
   final Region region;
   final Checkpoint checkpoint;
+
+  /// 카메라 목록을 얻는 방법. 테스트에서 "카메라 없음"을 주입한다.
+  /// null이면 실제 카메라(`availableCameras`)를 쓴다.
+  final Future<List<CameraDescription>> Function()? camerasResolver;
 
   @override
   ConsumerState<CheckinScreen> createState() => _CheckinScreenState();
@@ -35,6 +42,13 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     regionId: widget.region.id,
     checkpointId: widget.checkpoint.id,
   );
+
+  /// QR 스캐너가 떠 있는 동안 true.
+  ///
+  /// **왜 필요한가**: 라이트 AR 프리뷰와 QR 스캐너가 카메라를 동시에 열면
+  /// 실기에서 UI가 통째로 멈춘다(실측). 스캐너가 뜨는 동안 AR 프리뷰가
+  /// 카메라를 놓아야 한다. 스캐너를 닫으면 다시 잡는다.
+  bool _scannerOpen = false;
 
   @override
   void initState() {
@@ -65,7 +79,12 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
           // (AR 뷰를 위에 두면 화면 높이를 넘겨 결과가 스크롤 아래로 밀린다)
           _StatusCard(state: state, l10n: l10n),
           const SizedBox(height: 16),
-          _ArView(state: state, l10n: l10n),
+          _ArView(
+            state: state,
+            l10n: l10n,
+            camerasResolver: widget.camerasResolver,
+            cameraEnabled: !_scannerOpen,
+          ),
           const SizedBox(height: 16),
           // QR은 GPS 상태와 무관하게 항상 같은 자리에 있다 (규칙 5).
           _QrSection(
@@ -74,6 +93,11 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
             target: _target,
             locale: locale,
             l10n: l10n,
+            onScannerVisible: (bool visible) {
+              if (mounted) {
+                setState(() => _scannerOpen = visible);
+              }
+            },
           ),
           if (state.locationBlocked) ...<Widget>[
             const SizedBox(height: 16),
@@ -92,18 +116,39 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
   }
 }
 
-/// 라이트 AR 영역. 카메라 프리뷰는 M4 범위에서 **자리와 폴백만** 구현한다 —
-/// 실기 카메라 연결은 권한 흐름과 함께 확인해야 하므로 별도 위젯으로 분리했다.
+/// 라이트 AR 영역 — 카메라 프리뷰 위에 거리와 방위 화살표를 얹는다(규칙 2).
 class _ArView extends StatelessWidget {
-  const _ArView({required this.state, required this.l10n});
+  const _ArView({
+    required this.state,
+    required this.l10n,
+    required this.cameraEnabled,
+    this.camerasResolver,
+  });
 
   final CheckinState state;
   final AppL10n l10n;
 
+  /// QR 스캐너가 떠 있으면 false — 카메라를 양보한다.
+  final bool cameraEnabled;
+
+  /// 테스트에서 "카메라 없음"을 주입하기 위한 통로. 앱에서는 null(=실제 카메라).
+  final Future<List<CameraDescription>> Function()? camerasResolver;
+
+  /// 방위 화살표를 그릴지. 목표 위에 서 있으면 방위는 의미가 없다(R-09) —
+  /// 0 m에서 북쪽을 가리키는 화살표는 사용자를 헷갈리게 만든다.
+  /// 판정 기준은 "이동해서 줄일 수 있는 거리가 GPS 오차보다 큰가"다.
+  static bool showsArrow(CheckinDecision d) {
+    final double? distance = d.distanceM;
+    if (d.relativeBearing == null || distance == null) {
+      return false;
+    }
+    return distance > math.max(d.accuracyM ?? 10, 5);
+  }
+
   @override
   Widget build(BuildContext context) {
     final CheckinDecision d = state.decision;
-    final double? relative = d.relativeBearing;
+    final bool arrow = showsArrow(d);
 
     // 3:4 비율로 두면 세로 화면에서 높이가 화면을 넘어 아래 내용이 밀린다.
     // 화면 높이의 40%, 최대 320으로 제한한다.
@@ -122,28 +167,62 @@ class _ArView extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: <Widget>[
-            // 카메라 프리뷰 자리. 권한 거부·미연결 시 이 안내가 남는다.
+            // 프리뷰가 없어도(권한 거부·카메라 없음) 이 위의 오버레이는 그대로다.
             Positioned.fill(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.checkinCameraPlaceholder,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
+              child: LiveCameraPreview(
+                preparingMessage: l10n.checkinCameraPreparing,
+                unavailableMessage: l10n.checkinCameraUnavailable,
+                enabled: cameraEnabled,
+                camerasResolver: camerasResolver ?? availableCameras,
               ),
             ),
-            if (relative != null)
+            if (arrow)
               Transform.rotate(
-                angle: relative * math.pi / 180,
+                angle: d.relativeBearing! * math.pi / 180,
                 child: Icon(
                   Icons.navigation,
                   size: 96,
                   color: Theme.of(context).colorScheme.primary,
+                  shadows: const <Shadow>[Shadow(blurRadius: 8)],
+                ),
+              )
+            else if (d.outcome == CheckinOutcome.confirmedByGps ||
+                d.outcome == CheckinOutcome.confirmedByQr)
+              // 화살표를 지운 자리를 비워두지 않는다 — 도착했음을 명시한다.
+              _ArBadge(
+                icon: Icons.check_circle,
+                label: l10n.checkinArrived,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            // 조작 안내는 **맨 위**에 둔다 — 가운데에 두면 방위 화살표와 겹쳐
+            // 둘 다 읽을 수 없게 된다(실기 확인, R-05).
+            if (arrow)
+              Positioned(
+                top: 8,
+                left: 8,
+                right: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      l10n.checkinCameraPlaceholder,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
                 ),
               ),
+            // 카메라 프리뷰 위에 얹히므로 항상 대비가 확보되는 칩으로 그린다.
             if (d.distanceM != null)
               Positioned(
                 bottom: 12,
@@ -169,6 +248,45 @@ class _ArView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ArBadge extends StatelessWidget {
+  const _ArBadge({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Icon(
+        icon,
+        size: 72,
+        color: color,
+        shadows: const <Shadow>[Shadow(blurRadius: 8)],
+      ),
+      const SizedBox(height: 4),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _StatusCard extends StatelessWidget {
@@ -258,6 +376,7 @@ class _QrSection extends ConsumerWidget {
     required this.target,
     required this.locale,
     required this.l10n,
+    required this.onScannerVisible,
   });
 
   final Region region;
@@ -265,6 +384,9 @@ class _QrSection extends ConsumerWidget {
   final CheckinTarget target;
   final AppLocale locale;
   final AppL10n l10n;
+
+  /// 스캐너가 열리고 닫히는 것을 부모에게 알린다 — AR 카메라를 놓게 하려고.
+  final ValueChanged<bool> onScannerVisible;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -304,7 +426,19 @@ class _QrSection extends ConsumerWidget {
   }
 
   Future<void> _openScanner(BuildContext context, WidgetRef ref) async {
-    final String? scanned = await showQrScanSheet(context);
+    // AR 프리뷰가 카메라를 놓을 시간을 준 뒤에 스캐너를 띄운다.
+    // 동시에 열면 실기에서 UI가 멈춘다(실측).
+    onScannerVisible(true);
+    final String? scanned;
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!context.mounted) {
+        return;
+      }
+      scanned = await showQrScanSheet(context);
+    } finally {
+      onScannerVisible(false);
+    }
     if (scanned == null || !context.mounted) {
       return;
     }

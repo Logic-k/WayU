@@ -135,6 +135,14 @@
   "checkinCameraDenied": "카메라 권한이 없습니다. 설정에서 허용해 주세요",
   "checkinCameraUnsupported": "이 기기에서는 QR 스캔을 지원하지 않습니다",
   "checkinCameraError": "카메라를 열 수 없습니다",
+  "checkinCameraPreparing": "카메라를 준비하고 있습니다…",
+  "checkinCameraUnavailable": "카메라를 쓸 수 없어 거리와 방향만 안내합니다",
+  "checkinQrAimHint": "QR을 사각형 안에 맞춰 주세요",
+  "checkinArrived": "도착했습니다",
+
+  "mapTapMarkerHint": "지점을 누르면 이름이 보입니다",
+  "mapCloseLabel": "닫기",
+
   "plannerTitle": "코스 만들기",
   "plannerGenerate": "코스 만들기",
   "plannerTimeLabel": "쓸 수 있는 시간",
@@ -158,6 +166,8 @@
   },
   "plannerNoResult": "조건에 맞는 지점이 없습니다. 보행 조건이나 시간을 조정해 보세요",
   "plannerNarrativeByAi": "AI가 붙인 설명입니다. 코스 자체는 공공데이터와 규칙으로 정해집니다",
+  "plannerNarrativeOff": "AI 설명문 없이 공공데이터와 규칙만으로 만든 코스입니다",
+  "plannerNarrativeFailed": "AI 설명문을 받지 못했습니다. 코스는 그대로 쓸 수 있습니다",
   "plannerReasonMobility": "보행 조건에 맞지 않는 {count}곳을 제외했습니다",
   "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
   "plannerReasonInterest": "선택한 관심사에 맞는 지점을 앞세웠습니다",

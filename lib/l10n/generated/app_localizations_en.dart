@@ -179,6 +179,25 @@ class AppL10nEn extends AppL10n {
   String get checkinCameraError => 'Could not open the camera';
 
   @override
+  String get checkinCameraPreparing => 'Starting the camera…';
+
+  @override
+  String get checkinCameraUnavailable =>
+      'The camera is unavailable — showing distance and direction only';
+
+  @override
+  String get checkinQrAimHint => 'Line the QR code up inside the frame';
+
+  @override
+  String get checkinArrived => 'You\'ve arrived';
+
+  @override
+  String get mapTapMarkerHint => 'Tap a stop to see its name';
+
+  @override
+  String get mapCloseLabel => 'Close';
+
+  @override
   String get plannerTitle => 'Build a course';
 
   @override
@@ -229,6 +248,14 @@ class AppL10nEn extends AppL10n {
   @override
   String get plannerNarrativeByAi =>
       'Written by AI. The course itself is decided by public data and rules';
+
+  @override
+  String get plannerNarrativeOff =>
+      'Built from public data and rules only — no AI text used';
+
+  @override
+  String get plannerNarrativeFailed =>
+      'Couldn\'t fetch the AI text. The course is ready to use as is';
 
   @override
   String plannerReasonMobility(int count) {

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/data/regions/region_providers.dart';
@@ -149,6 +150,39 @@ void _drainCancellations(WidgetTester tester) {
   }
 }
 
+/// 화면에 그려질 지점들의 좌표를 시드에서 직접 읽는다(기대값 하드코딩 방지).
+/// [courseId]가 null이면 지역 전체.
+List<LatLng> _stopCoords(String regionId, String? courseId) {
+  final Map<String, dynamic> json =
+      jsonDecode(File('assets/regions/$regionId.json').readAsStringSync())
+          as Map<String, dynamic>;
+  final List<Map<String, dynamic>> checkpoints = (json['checkpoints']
+          as List<dynamic>)
+      .cast<Map<String, dynamic>>();
+
+  Iterable<Map<String, dynamic>> selected = checkpoints;
+  if (courseId != null) {
+    final Map<String, dynamic> course = (json['courses'] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .firstWhere((Map<String, dynamic> c) => c['id'] == courseId);
+    final List<String> ids = (course['checkpointIds'] as List<dynamic>)
+        .cast<String>();
+    selected = ids.map(
+      (String id) => checkpoints.firstWhere(
+        (Map<String, dynamic> c) => c['id'] == id,
+      ),
+    );
+  }
+
+  return selected.map((Map<String, dynamic> c) {
+    final Map<String, dynamic> coord = c['coord'] as Map<String, dynamic>;
+    return LatLng(
+      (coord['lat'] as num).toDouble(),
+      (coord['lng'] as num).toDouble(),
+    );
+  }).toList(growable: false);
+}
+
 /// 지역 시드에서 코스 stop 개수를 읽는다(기대값 하드코딩 방지).
 int _courseStopCount(String regionFile, String courseId) {
   final Map<String, dynamic> json =
@@ -195,7 +229,11 @@ void main() {
     }
   });
 
-  testWidgets('실제 PMTiles 아카이브로 지도가 뜬다 (네트워크 없음)', (
+  // retry: 이 테스트만 실제 2MB 파일 복사 + PMTiles 디코딩을 돈다. 실측으로
+  // 3회 중 1회, 웜업이 느린 실행에서 6초 예산 안에 못 끝나 실패했다.
+  // 판정 자체는 확정적이므로(파일이 나오거나 안 나온다) 재시도로 흡수한다.
+  // 다른 테스트에는 붙이지 않는다 — 진짜 실패를 가릴 수 있다.
+  testWidgets('실제 PMTiles 아카이브로 지도가 뜬다 (네트워크 없음)', retry: 2, (
     WidgetTester tester,
   ) async {
     await _pumpMap(
@@ -267,10 +305,95 @@ void main() {
       ),
     );
 
-    // easy 코스: hy-05, hy-06, hy-09, hy-10
-    expect(find.textContaining('안내소'), findsOneWidget);
-    expect(find.text('씨씨윗북 북스토어'), findsOneWidget);
+    // 라벨은 눌러야 나온다(R-01) — easy 코스의 hy-06 = 씨씨윗북 북스토어
+    await tester.tap(find.byKey(const ValueKey<String>('marker-hy-06')));
+    await tester.pump();
+
+    // 마커 라벨과 카드에 각각 한 번씩
+    expect(find.text('씨씨윗북 북스토어'), findsNWidgets(2));
   });
+
+  testWidgets('⭐ R-01: 라벨은 기본으로 숨고, 마커를 누르면 그 하나만 뜬다', (
+    WidgetTester tester,
+  ) async {
+    // 흰여울 10곳이 600m 안에 몰려 있어 라벨을 전부 그리면 겹쳐서 못 읽는다.
+    await _pumpMap(tester, _app(regionId: 'huinnyeoul', tileDir: tileDir));
+
+    // 기본 상태: 이름 없음, 안내만 있다
+    expect(find.text('씨씨윗북 북스토어'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('map-tap-hint')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('map-selected-checkpoint')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('marker-hy-06')));
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey<String>('map-selected-checkpoint')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('map-tap-hint')), findsNothing);
+    // 고른 하나만 — 다른 지점 이름은 여전히 숨어 있다
+    expect(find.text('씨씨윗북 북스토어'), findsNWidgets(2));
+    expect(find.text('피아노계단'), findsNothing);
+
+    // 닫으면 원래대로
+    await tester.tap(find.byKey(const ValueKey<String>('map-deselect')));
+    await tester.pump();
+    expect(find.text('씨씨윗북 북스토어'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('map-tap-hint')), findsOneWidget);
+  });
+
+  // R-02는 "fit 종류가 무엇인가"가 아니라 **"모든 지점이 실제로 화면에 있고
+  // 화면이 낭비되지 않는가"**로 단정한다. 실기에서는 bounds fit 때문에 하단
+  // 45%가 빈 바다였고, 처음 고친 코드는 비대칭 padding + maxZoom 때문에 최상단
+  // 지점을 화면 밖으로 밀어냈다 — fit 타입만 봤다면 둘 다 통과했을 것이다.
+  for (final (String label, String region, String? course) cases in <
+      (String, String, String?)
+  >[
+    ('지역 전체', 'huinnyeoul', null),
+    ('코스(4곳)', 'huinnyeoul', 'hy-course-easy'),
+    ('감천 전체', 'gamcheon', null),
+  ]) {
+    testWidgets('⭐ R-02: ${cases.$1} — 모든 지점이 화면 안에 들어오고 여백이 과하지 않다', (
+      WidgetTester tester,
+    ) async {
+      await _pumpMap(
+        tester,
+        _app(regionId: cases.$2, courseId: cases.$3, tileDir: tileDir),
+      );
+
+      final MapCamera camera = MapCamera.of(
+        tester.element(find.byType(MarkerLayer)),
+      );
+      final LatLngBounds visible = camera.visibleBounds;
+      final List<LatLng> points = _stopCoords(cases.$2, cases.$3);
+
+      for (final LatLng p in points) {
+        expect(
+          visible.contains(p),
+          isTrue,
+          reason:
+              '지점 $p 가 화면 밖이다. visible=$visible zoom=${camera.zoom}',
+        );
+      }
+
+      // 낭비 검사: 지점들이 차지하는 범위가 화면의 절반은 넘어야 한다.
+      // region.bounds fit이 그랬듯 지점이 상단에만 뭉치면 이 값이 급락한다.
+      final LatLngBounds spread = LatLngBounds.fromPoints(points);
+      final double usedLat =
+          (spread.north - spread.south) / (visible.north - visible.south);
+      final double usedLng =
+          (spread.east - spread.west) / (visible.east - visible.west);
+      expect(
+        <double>[usedLat, usedLng].reduce((double a, double b) => a > b ? a : b),
+        greaterThan(0.5),
+        reason: '지점 분포가 화면의 절반도 못 쓰고 있다 (lat=$usedLat lng=$usedLng)',
+      );
+    });
+  }
 
   testWidgets('알 수 없는 지역은 원인을 드러낸다', (WidgetTester tester) async {
     await _pumpMap(tester, _app(regionId: 'nowhere', tileDir: tileDir));

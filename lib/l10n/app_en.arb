@@ -99,6 +99,14 @@
   "checkinCameraDenied": "Camera access is denied. Please allow it in Settings",
   "checkinCameraUnsupported": "QR scanning is not supported on this device",
   "checkinCameraError": "Could not open the camera",
+  "checkinCameraPreparing": "Starting the camera…",
+  "checkinCameraUnavailable": "The camera is unavailable — showing distance and direction only",
+  "checkinQrAimHint": "Line the QR code up inside the frame",
+  "checkinArrived": "You've arrived",
+
+  "mapTapMarkerHint": "Tap a stop to see its name",
+  "mapCloseLabel": "Close",
+
   "plannerTitle": "Build a course",
   "plannerGenerate": "Build course",
   "plannerTimeLabel": "Time available",
@@ -122,6 +130,8 @@
   },
   "plannerNoResult": "No stops match these conditions. Try adjusting mobility or time",
   "plannerNarrativeByAi": "Written by AI. The course itself is decided by public data and rules",
+  "plannerNarrativeOff": "Built from public data and rules only — no AI text used",
+  "plannerNarrativeFailed": "Couldn't fetch the AI text. The course is ready to use as is",
   "plannerReasonMobility": "Excluded {count} stops that do not match your walking conditions",
   "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
   "plannerReasonInterest": "Prioritised stops matching your interests",

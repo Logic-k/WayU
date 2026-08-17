@@ -99,6 +99,14 @@
   "checkinCameraDenied": "沒有相機權限，請在設定中開啟",
   "checkinCameraUnsupported": "這台裝置不支援掃描 QR Code",
   "checkinCameraError": "無法開啟相機",
+  "checkinCameraPreparing": "正在啟動相機…",
+  "checkinCameraUnavailable": "無法使用相機，僅顯示距離與方向",
+  "checkinQrAimHint": "請將 QR Code 對準框內",
+  "checkinArrived": "已抵達",
+
+  "mapTapMarkerHint": "點選地點即可查看名稱",
+  "mapCloseLabel": "關閉",
+
   "plannerTitle": "產生路線",
   "plannerGenerate": "產生路線",
   "plannerTimeLabel": "可用時間",
@@ -122,6 +130,8 @@
   },
   "plannerNoResult": "沒有符合條件的打卡點，請調整步行條件或時間",
   "plannerNarrativeByAi": "這段說明由 AI 產生。路線本身由公共資料與規則決定",
+  "plannerNarrativeOff": "本路線僅由公共資料與規則產生，未使用 AI 文案",
+  "plannerNarrativeFailed": "未能取得 AI 文案，路線仍可照常使用",
   "plannerReasonMobility": "已排除不符合步行條件的 {count} 處",
   "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
   "plannerReasonInterest": "已優先安排符合你興趣的打卡點",

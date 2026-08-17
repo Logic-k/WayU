@@ -98,6 +98,7 @@ RPD는 RPM에 먼저 걸려 측정하지 못했다 — 2차 출처들의 1,000~1
 | Protomaps 추출 | ✅ | `pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles out.pmtiles --bbox=minLon,minLat,maxLon,maxLat` (일일 플래닛 빌드, BSD/ODbL, 무료 다운로드). 테마 CC0. 라벨 다국어(`name:*`) 포함 |
 | flutter_map_tile_caching | ✅ 제외 | GPL-3 |
 | flutter_compass | ⚠️ | 0.8.1(21개월 전), 정체. Android 센서 없으면 `null` → sensors_plus 7.1.0 magnetometer 폴백 필수 |
-| mobile_scanner GMS 의존 | ❓ | 기본 bundled ML Kit(앱 크기 +3~10MB) — Play Services 런타임 불필요로 알려져 있으나 문서 미기재. 비GMS 실기 확인 불가 시 `zxing2`(순수 Dart) 대안 문서화(D-02) |
-| Noto Sans KR/SC/TC | ❓ | OFL 무료. 번들 시 ≈ 20~30 MB. 다운로드는 사람이 수행(체크리스트). 미번들 시 시스템 폰트 폴백 + 실기 렌더 검증 |
+| mobile_scanner GMS 의존 | ⚠️ 부분 확인 | **2026-08-17 에뮬레이터 실행**: 카메라 오픈 성공(logcat `Opened CameraId-1 in 353ms`) → 프리뷰 표시 → bundled ML Kit 경로가 실제로 동작. **단 에뮬레이터 이미지에는 Play Services가 있으므로 비GMS 단말 검증은 아니다** → B-03(zxing2) 유지. 부수 발견: 프리뷰 표시까지 빈 화면이 길다(R-03) |
+| Noto Sans KR/SC/TC | ✅ **불필요로 확정** | **2026-08-17 에뮬레이터 실행**: ko/zh-Hans/zh-Hant/en 4로케일 전부 **두부(tofu) 0개**로 렌더(스크린샷 01~05). 20~30 MB 번들 회피 → D-03 = [B]. **조건**: 검증 단말(Android 16 Pixel 이미지)에는 Noto CJK 3종이 내장돼 있다. 중화권 내수 단말에서 두부가 확인되면 **해당 스크립트 1종만** 서브셋 번들 |
+| 실기 렌더(에뮬레이터) | ⚠️ 부분 확인 | 벡터 지도·CJK·플래너·GPS 판정·방위 전부 에뮬레이터에서 동작 확인. **프레임률과 프리뷰 지연 폭은 에뮬레이터 특성이 섞여 중저가 실기 확인 필요**. 상세: docs/verification.md「실기 검증」 |
 | Flutter 환경 | ✅ | Flutter 3.41.5 stable / Dart 3.11.3 / Android SDK 36.1.0 / `flutter doctor` 이슈 없음 / git 2.55 |

@@ -138,6 +138,72 @@ void main() {
     );
   });
 
+  group('⭐ R-06: 설명문이 없으면 왜 없는지 말한다 (규칙 7)', () {
+    // 예전에는 설명문 카드만 조용히 빠져서, 사용자는 AI 문장이 원래 없는
+    // 기능인지 실패한 것인지 알 수 없었다. `llmEnabledProvider`가 선언만 되고
+    // 아무도 안 쓰던 것이 이 증상의 원인이었다(실기 확인).
+
+    testWidgets('LLM 미설정(키 없음) → 규칙 기반이라고 밝힌다', (WidgetTester tester) async {
+      await tester.pumpWidget(_app(region: huinnyeoul)); // DisabledLlmClient
+      await tester.pumpAndSettle();
+      await _tapGenerate(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('narrative-off')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('narrative-failed')),
+        findsNothing,
+      );
+      expect(find.textContaining('AI 설명문 없이'), findsOneWidget);
+    });
+
+    testWidgets('LLM 설정됨인데 실패 → 못 받았다고 밝힌다 (오류코드는 숨긴다)', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          region: huinnyeoul,
+          llm: _StubLlm(const LlmFailure(LlmFailureKind.offline, 'no net')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tapGenerate(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('narrative-failed')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('narrative-off')),
+        findsNothing,
+      );
+      expect(find.textContaining('AI 설명문을 받지 못했습니다'), findsOneWidget);
+      expect(find.textContaining('no net'), findsNothing, reason: '내부 사유는 숨긴다');
+    });
+
+    testWidgets('설명문이 있으면 이 안내는 뜨지 않는다', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _app(
+          region: huinnyeoul,
+          llm: _StubLlm(const LlmSuccess('절벽 위 골목을 걸어 보세요.')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tapGenerate(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('narrative-off')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('narrative-failed')),
+        findsNothing,
+      );
+    });
+  });
+
   testWidgets('⭐ LLM 쿼터 소진에도 코스가 나온다', (WidgetTester tester) async {
     final _StubLlm llm = _StubLlm(
       const LlmFailure(LlmFailureKind.quotaExceeded, '429'),

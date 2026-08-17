@@ -108,6 +108,21 @@ tool/enrich_seed.dart 시드 보강 진단 (dart run, --live로 실호출)
 - 지도 위젯 테스트: `pumpAndSettle`은 **반드시 타임아웃**한다(렌더러가 계속 프레임 요청).
   실제 파일 I/O는 `tester.runAsync` 안에서만 완료된다. `VectorTileLayer`에는 `cacheFolder`를
   반드시 주입한다(안 주면 path_provider를 직접 호출해 테스트에서 MissingPluginException).
+  **스피너(CircularProgressIndicator)가 떠 있는 화면에서도 `pumpAndSettle`은 영구 대기한다** —
+  QR 시트에서 실제로 걸렸다. 고정 횟수 `pump`를 쓴다.
+- **카메라는 앱 전체에서 한 번에 하나만 연다.** 라이트 AR 프리뷰와 QR 스캐너가 동시에
+  열리면 **앱이 통째로 멈춘다**(실기 확인 — 탭·BACK 무반응, logcat 무음, CPU는 idle).
+  스캐너를 띄우기 전에 `LiveCameraPreview.enabled=false`로 양보하고, 닫으면 다시 잡는다.
+  재획득은 **실패할 수 있으므로 재시도**한다(스캐너가 아직 카메라를 놓지 않았을 수 있다).
+- `CameraController.initialize()` 완료는 **첫 프레임 도착이 아니다.** 그 사이 상자가 비어
+  보이므로 안내를 프리뷰 **뒤에** 깔아둔다(프레임이 오면 자연히 덮인다).
+- **지도 마커 라벨을 전부 그리지 말 것** — 흰여울 10곳이 600 m 안에 몰려 있어 판독 불가가 된다.
+  기본 숨김 + 탭 선택 + 하단 카드에 전체 이름.
+- `CameraFit`에 **비대칭 padding을 주지 말 것** — flutter_map이 `(paddingBR-paddingTL)/2`만큼
+  중심을 옮겨 최상단 지점이 화면 밖으로 밀린다. fit 쪽 `maxZoom`도 같은 방향으로 작용한다.
+- 지도 위 안내 배너를 **상단에 두지 말 것** — 마커를 덮어 누를 수 없게 된다. 하단에 모은다.
+- 화면 검증은 `flutter install`만으로 부족하다 — **`flutter build apk --debug`를 먼저 돌려야
+  한다**(install은 재빌드하지 않아 이전 APK가 설치된다).
 
 ## 실API 사용 규칙 (M2 실측 반영 — docs/data-sources.md 필독)
 - 부산 계열(`6260000`)과 TourAPI(`B551011`)는 **별도 클라이언트**다. `resultType=json` vs `_type=json`,

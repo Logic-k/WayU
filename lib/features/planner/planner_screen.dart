@@ -299,7 +299,10 @@ class _CourseResult extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 12),
-        // LLM 설명문 — 없으면 이 블록만 빠지고 나머지는 그대로다.
+        // LLM 설명문 — 없으면 **왜 없는지**를 한 줄로 밝힌다.
+        //
+        // 예전에는 그냥 블록을 빼서, 사용자는 AI 문장이 원래 없는 기능인지
+        // 실패한 것인지 알 수 없었다(규칙 7 위반, 실기 확인 R-06).
         if (course.narrative case final String narrative)
           Card(
             key: const ValueKey<String>('course-narrative'),
@@ -317,6 +320,12 @@ class _CourseResult extends ConsumerWidget {
                 ],
               ),
             ),
+          )
+        else
+          _NarrativeAbsentNote(
+            // LLM을 아예 안 쓰는 빌드인지, 쓰려다 못 받은 것인지를 구분한다.
+            llmEnabled: ref.watch(llmEnabledProvider),
+            l10n: l10n,
           ),
         const SizedBox(height: 8),
         _ReasonList(course: course, l10n: l10n),
@@ -349,6 +358,42 @@ class _CourseResult extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// AI 설명문이 없는 이유를 밝힌다. **오류로 띄우지 않는다** — 코스는 정상이고
+/// 설명문만 없는 상태이므로, 사용자를 불안하게 만들지 않는 톤을 쓴다.
+class _NarrativeAbsentNote extends StatelessWidget {
+  const _NarrativeAbsentNote({required this.llmEnabled, required this.l10n});
+
+  final bool llmEnabled;
+  final AppL10n l10n;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: ValueKey<String>(
+      llmEnabled ? 'narrative-failed' : 'narrative-off',
+    ),
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(
+          llmEnabled ? Icons.cloud_off : Icons.rule,
+          size: 14,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            llmEnabled
+                ? l10n.plannerNarrativeFailed
+                : l10n.plannerNarrativeOff,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// 코스 선정 근거. **규칙 기반으로 만들어진 사실**이며 LLM 문장이 아니다.

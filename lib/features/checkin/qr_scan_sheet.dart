@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
@@ -78,20 +80,40 @@ class _QrScanSheetState extends State<_QrScanSheet> {
           Expanded(
             child: _error != null
                 ? _ScannerError(message: _error!)
-                : MobileScanner(
-                    controller: _controller,
-                    onDetect: _onDetect,
-                    errorBuilder:
-                        (
-                          BuildContext context,
-                          MobileScannerException error,
-                        ) => _ScannerError(
-                          message: _describe(error, l10n),
-                        ),
+                : LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints c) =>
+                        _scanner(context, l10n, c),
                   ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _scanner(BuildContext context, AppL10n l10n, BoxConstraints c) {
+    // 조준창을 화면 중앙 정사각으로 잡는다. mobile_scanner에 같은 사각형을
+    // scanWindow로 넘겨 **보이는 영역과 인식되는 영역을 일치**시킨다 —
+    // 프레임 밖의 QR이 인식되면 사용자는 왜 됐는지 알 수 없다.
+    final double side = math.min(c.maxWidth, c.maxHeight) * 0.68;
+    final Rect window = Rect.fromCenter(
+      center: Offset(c.maxWidth / 2, c.maxHeight / 2),
+      width: side,
+      height: side,
+    );
+
+    return MobileScanner(
+      controller: _controller,
+      onDetect: _onDetect,
+      scanWindow: window,
+      // 실기에서 프리뷰가 뜨기까지 수십 초 걸리는 것을 확인했다(R-03).
+      // 기본값은 빈 위젯이라 사용자에게는 앱이 멈춘 것과 구별되지 않는다.
+      placeholderBuilder: (BuildContext context) => _ScannerPlaceholder(
+        message: l10n.checkinCameraPreparing,
+      ),
+      overlayBuilder: (BuildContext context, BoxConstraints _) =>
+          _ScanWindowOverlay(window: window, hint: l10n.checkinQrAimHint),
+      errorBuilder: (BuildContext context, MobileScannerException error) =>
+          _ScannerError(message: _describe(error, l10n)),
     );
   }
 
@@ -120,6 +142,73 @@ class _ScannerError extends StatelessWidget {
           Text(message, textAlign: TextAlign.center),
         ],
       ),
+    ),
+  );
+}
+
+/// 카메라가 첫 프레임을 내놓기 전 구간. **비워두지 않는다**(규칙 7).
+class _ScannerPlaceholder extends StatelessWidget {
+  const _ScannerPlaceholder({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    key: const ValueKey<String>('qr-scanner-preparing'),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
+          const SizedBox(height: 16),
+          Text(message, textAlign: TextAlign.center),
+        ],
+      ),
+    ),
+  );
+}
+
+/// 조준 프레임. `scanWindow`와 **같은 사각형**을 그린다.
+class _ScanWindowOverlay extends StatelessWidget {
+  const _ScanWindowOverlay({required this.window, required this.hint});
+
+  final Rect window;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Stack(
+      key: const ValueKey<String>('qr-scan-window'),
+      children: <Widget>[
+        Positioned.fromRect(
+          rect: window,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.white, width: 3),
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 16,
+          top: window.bottom + 16,
+          child: Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              shadows: <Shadow>[Shadow(blurRadius: 4)],
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

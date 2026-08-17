@@ -15,7 +15,7 @@
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false"/>
 
     <application
-        android:label="wayu"
+        android:label="WayU"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

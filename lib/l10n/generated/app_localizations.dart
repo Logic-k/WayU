@@ -382,6 +382,42 @@ abstract class AppL10n {
   /// **'카메라를 열 수 없습니다'**
   String get checkinCameraError;
 
+  /// No description provided for @checkinCameraPreparing.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라를 준비하고 있습니다…'**
+  String get checkinCameraPreparing;
+
+  /// No description provided for @checkinCameraUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라를 쓸 수 없어 거리와 방향만 안내합니다'**
+  String get checkinCameraUnavailable;
+
+  /// No description provided for @checkinQrAimHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'QR을 사각형 안에 맞춰 주세요'**
+  String get checkinQrAimHint;
+
+  /// No description provided for @checkinArrived.
+  ///
+  /// In ko, this message translates to:
+  /// **'도착했습니다'**
+  String get checkinArrived;
+
+  /// No description provided for @mapTapMarkerHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'지점을 누르면 이름이 보입니다'**
+  String get mapTapMarkerHint;
+
+  /// No description provided for @mapCloseLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'닫기'**
+  String get mapCloseLabel;
+
   /// No description provided for @plannerTitle.
   ///
   /// In ko, this message translates to:
@@ -477,6 +513,18 @@ abstract class AppL10n {
   /// In ko, this message translates to:
   /// **'AI가 붙인 설명입니다. 코스 자체는 공공데이터와 규칙으로 정해집니다'**
   String get plannerNarrativeByAi;
+
+  /// No description provided for @plannerNarrativeOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 설명문 없이 공공데이터와 규칙만으로 만든 코스입니다'**
+  String get plannerNarrativeOff;
+
+  /// No description provided for @plannerNarrativeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI 설명문을 받지 못했습니다. 코스는 그대로 쓸 수 있습니다'**
+  String get plannerNarrativeFailed;
 
   /// No description provided for @plannerReasonMobility.
   ///

@@ -54,14 +54,28 @@ class MapScreen extends ConsumerWidget {
   }
 }
 
-class _RegionMap extends ConsumerWidget {
+class _RegionMap extends ConsumerStatefulWidget {
   const _RegionMap({required this.region, this.courseId});
 
   final Region region;
   final String? courseId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RegionMap> createState() => _RegionMapState();
+}
+
+class _RegionMapState extends ConsumerState<_RegionMap> {
+  /// 지금 라벨을 보여줄 체크포인트. null이면 라벨 없이 핀만 그린다.
+  ///
+  /// **왜 기본이 null인가**: 흰여울 10곳이 600 m 안에 몰려 있어 라벨을 전부
+  /// 그리면 서로 겹쳐 판독이 불가능했다(실기 확인, R-01). 지도 앱의 통상 해법대로
+  /// 눌러서 하나만 보여준다. 이름 전체는 아래 카드에 잘리지 않고 나온다.
+  String? _selectedId;
+
+  @override
+  Widget build(BuildContext context) {
+    final Region region = widget.region;
+    final String? courseId = widget.courseId;
     final AppL10n l10n = AppL10n.of(context);
     final AppLocale locale = ref.watch(effectiveLocaleProvider);
     final AsyncValue<PmTilesVectorTileProvider> tiles = ref.watch(
@@ -74,6 +88,31 @@ class _RegionMap extends ConsumerWidget {
     final List<Checkpoint> stops = course == null
         ? region.checkpoints
         : region.checkpointsForCourse(course);
+    final Checkpoint? selected = stops
+        .where((Checkpoint c) => c.id == _selectedId)
+        .firstOrNull;
+
+    // 지점이 하나도 없으면 좌표 fit이 던진다(LatLngBounds.fromPoints([])).
+    // 그때만 지역 bounds로 물러난다.
+    final CameraFit cameraFit = stops.isEmpty
+        ? CameraFit.bounds(
+            bounds: LatLngBounds(
+              LatLng(region.bounds.minLat, region.bounds.minLng),
+              LatLng(region.bounds.maxLat, region.bounds.maxLng),
+            ),
+            padding: const EdgeInsets.all(32),
+          )
+        : CameraFit.coordinates(
+            coordinates: stops
+                .map((Checkpoint c) => c.coord)
+                .toList(growable: false),
+            // **대칭 padding을 써야 한다.** 비대칭이면 flutter_map이
+            // `(paddingBR - paddingTL)/2`만큼 중심을 옮겨, 계산된 줌에서
+            // 최상단 지점이 화면 밖으로 밀린다(테스트로 재현함).
+            padding: const EdgeInsets.all(56),
+            // fit 쪽 maxZoom은 주지 않는다 — 위 중심 이동과 맞물려 지점을
+            // 잘라먹는다. 상한은 MapOptions.maxZoom(19)이 이미 담당한다.
+          );
 
     return Scaffold(
       appBar: AppBar(
@@ -93,13 +132,11 @@ class _RegionMap extends ConsumerWidget {
               children: <Widget>[
                 FlutterMap(
                   options: MapOptions(
-                    initialCameraFit: CameraFit.bounds(
-                      bounds: LatLngBounds(
-                        LatLng(region.bounds.minLat, region.bounds.minLng),
-                        LatLng(region.bounds.maxLat, region.bounds.maxLng),
-                      ),
-                      padding: const EdgeInsets.all(32),
-                    ),
+                    // **bounds가 아니라 실제 지점 좌표에 맞춘다**(R-02).
+                    // region.bounds는 정사각에 가깝지만 체크포인트는 해안선을
+                    // 따라 대각선으로 몰려 있어, bounds로 맞추면 화면 아래
+                    // 절반이 빈 바다가 됐다(실기 확인).
+                    initialCameraFit: cameraFit,
                     // 아카이브가 덮는 범위를 벗어나면 빈 화면이 되므로 카메라를 묶는다.
                     cameraConstraint: CameraConstraint.contain(
                       bounds: LatLngBounds(
@@ -157,29 +194,130 @@ class _RegionMap extends ConsumerWidget {
                               checkpoint: stops[i],
                               locale: locale,
                               order: course == null ? null : i + 1,
+                              showLabel: stops[i].id == _selectedId,
+                              onTap: () => setState(
+                                () => _selectedId = stops[i].id == _selectedId
+                                    ? null
+                                    : stops[i].id,
+                              ),
                             ),
                           ),
                       ],
                     ),
                   ],
                 ),
-                if (tiles.hasError)
-                  Positioned(
-                    left: 8,
-                    right: 8,
-                    top: 8,
-                    child: _BasemapMissingNotice(l10n: l10n),
-                  ),
-                const Positioned(
+                // 안내·저작자표시는 **전부 아래에 모은다.** 위에 두면 지도
+                // 상단의 마커를 덮어 누를 수 없게 된다(테스트로 재현함).
+                Positioned(
                   left: 8,
                   right: 8,
                   bottom: 8,
-                  child: _MapAttribution(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (tiles.hasError) ...<Widget>[
+                        _BasemapMissingNotice(l10n: l10n),
+                        const SizedBox(height: 6),
+                      ],
+                      if (selected == null)
+                        _MapHintBar(text: l10n.mapTapMarkerHint)
+                      else
+                        _SelectedCheckpointCard(
+                          checkpoint: selected,
+                          locale: locale,
+                          l10n: l10n,
+                          onClose: () => setState(() => _selectedId = null),
+                        ),
+                      const SizedBox(height: 6),
+                      const _MapAttribution(),
+                    ],
+                  ),
                 ),
               ],
             ),
     );
   }
+}
+
+/// 눌러서 이름을 보라는 안내. 지점을 고르면 카드로 바뀐다.
+class _MapHintBar extends StatelessWidget {
+  const _MapHintBar({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    key: const ValueKey<String>('map-tap-hint'),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.82),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Icon(Icons.touch_app, size: 12, color: Colors.black54),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 10, color: Colors.black87),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// 고른 지점의 **전체 이름**. 마커 라벨은 2행에서 잘리므로 여기서 온전히 보여준다.
+class _SelectedCheckpointCard extends StatelessWidget {
+  const _SelectedCheckpointCard({
+    required this.checkpoint,
+    required this.locale,
+    required this.l10n,
+    required this.onClose,
+  });
+
+  final Checkpoint checkpoint;
+  final AppLocale locale;
+  final AppL10n l10n;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    key: const ValueKey<String>('map-selected-checkpoint'),
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  checkpoint.name.resolve(locale),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                Text(
+                  l10n.crowdPeakLabel(checkpoint.crowdHint.peak),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey<String>('map-deselect'),
+            tooltip: l10n.mapCloseLabel,
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: onClose,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// 베이스맵 타일을 못 읽었을 때의 안내. 지도 자체는 계속 쓸 수 있다.
@@ -222,11 +360,17 @@ class _CheckpointMarker extends StatelessWidget {
   const _CheckpointMarker({
     required this.checkpoint,
     required this.locale,
+    required this.showLabel,
+    required this.onTap,
     this.order,
   });
 
   final Checkpoint checkpoint;
   final AppLocale locale;
+
+  /// 선택된 마커만 true. 전부 true로 두면 라벨이 겹쳐 판독 불가(R-01).
+  final bool showLabel;
+  final VoidCallback onTap;
   final int? order;
 
   @override
@@ -235,52 +379,68 @@ class _CheckpointMarker extends StatelessWidget {
     final bool steep =
         checkpoint.accessibility.steepGrade ||
         checkpoint.accessibility.stairs > 60;
+    // 선택된 핀은 조금 키운다 — 라벨이 없어도 어느 것을 골랐는지 보여야 한다.
+    final double size = showLabel ? 34 : 26;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: steep ? scheme.error : scheme.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 2),
-          ),
-          alignment: Alignment.center,
-          child: order == null
-              ? Icon(
-                  steep ? Icons.stairs : Icons.place,
-                  size: 14,
-                  color: Colors.white,
-                )
-              : Text(
-                  '$order',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-        ),
-        const SizedBox(height: 2),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            child: Text(
-              checkpoint.name.resolve(locale),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: Colors.black87),
+    return GestureDetector(
+      key: ValueKey<String>('marker-${checkpoint.id}'),
+      onTap: onTap,
+      // 26px 원만으로는 손가락으로 누르기 어렵다 — 마커 폭 전체를 히트영역으로.
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: steep ? scheme.error : scheme.primary,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white,
+                width: showLabel ? 3 : 2,
+              ),
             ),
+            alignment: Alignment.center,
+            child: order == null
+                ? Icon(
+                    steep ? Icons.stairs : Icons.place,
+                    size: showLabel ? 18 : 14,
+                    color: Colors.white,
+                  )
+                : Text(
+                    '$order',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: showLabel ? 16 : 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
           ),
-        ),
-      ],
+          if (showLabel) ...<Widget>[
+            const SizedBox(height: 2),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.88),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 1,
+                ),
+                child: Text(
+                  checkpoint.name.resolve(locale),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 10, color: Colors.black87),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
