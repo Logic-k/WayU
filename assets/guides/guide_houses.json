@@ -1,0 +1,632 @@
+{
+ "schemaVersion": 1,
+ "source": "bto-guide-house:15112288",
+ "sourceName": "부산관광공사_문화관광해설사의 집_20260512",
+ "provider": "부산관광공사",
+ "license": "이용허락범위 제한 없음(무료)",
+ "fetchedAt": "2026-08-18",
+ "dataBaseDate": "2026-05-12",
+ "houses": [
+  {
+   "name": "40계단문화관",
+   "district": "중구",
+   "lat": 35.10503,
+   "lng": 129.03438,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3040,
+    "gamcheon": 2506
+   }
+  },
+  {
+   "name": "UN기념공원",
+   "district": "남구",
+   "lat": 35.12756152,
+   "lng": 129.0954175,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 7155,
+    "gamcheon": 8597
+   }
+  },
+  {
+   "name": "감천문화마을",
+   "district": "사하구",
+   "lat": 35.097385,
+   "lng": 129.00996,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "16:30"
+   ],
+   "winter": [
+    "10:00",
+    "16:30"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3722,
+    "gamcheon": 189
+   }
+  },
+  {
+   "name": "동삼동패총전시관",
+   "district": "영도구",
+   "lat": 35.071182,
+   "lng": 129.07968,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3355,
+    "gamcheon": 6967
+   }
+  },
+  {
+   "name": "몰운대",
+   "district": "사하구",
+   "lat": 35.04506,
+   "lng": 128.96909,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 7786,
+    "gamcheon": 6722
+   }
+  },
+  {
+   "name": "백산기념관",
+   "district": "중구",
+   "lat": 35.10194196,
+   "lng": 129.0345717,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 2708,
+    "gamcheon": 2402
+   }
+  },
+  {
+   "name": "범어사",
+   "district": "금정구",
+   "lat": 35.28353579,
+   "lng": 129.0723452,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 22905,
+    "gamcheon": 21650
+   }
+  },
+  {
+   "name": "복천박물관",
+   "district": "동래구",
+   "lat": 35.20877508,
+   "lng": 129.0911592,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 15069,
+    "gamcheon": 14604
+   }
+  },
+  {
+   "name": "부산박물관문화체험관",
+   "district": "남구",
+   "lat": 35.12952612,
+   "lng": 129.0943709,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 7262,
+    "gamcheon": 8603
+   }
+  },
+  {
+   "name": "부산어촌민속관",
+   "district": "북구",
+   "lat": 35.23372173,
+   "lng": 129.0085435,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 17520,
+    "gamcheon": 15338
+   }
+  },
+  {
+   "name": "수영사적공원",
+   "district": "수영구",
+   "lat": 35.17089828,
+   "lng": 129.1143301,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": false,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 12069,
+    "gamcheon": 12691
+   }
+  },
+  {
+   "name": "용두산공원",
+   "district": "중구",
+   "lat": 35.10092315,
+   "lng": 129.032452,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 2671,
+    "gamcheon": 2186
+   }
+  },
+  {
+   "name": "충렬사",
+   "district": "동래구",
+   "lat": 35.20117954,
+   "lng": 129.0957814,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 14394,
+    "gamcheon": 14115
+   }
+  },
+  {
+   "name": "태종대",
+   "district": "영도구",
+   "lat": 35.05963872,
+   "lng": 129.0799691,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3907,
+    "gamcheon": 7587
+   }
+  },
+  {
+   "name": "UN평화기념관",
+   "district": "남구",
+   "lat": 35.12473771,
+   "lng": 129.0932556,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 6790,
+    "gamcheon": 8291
+   }
+  },
+  {
+   "name": "누리마루APEC 하우스",
+   "district": "해운대구",
+   "lat": 35.152206,
+   "lng": 129.15152,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 2,
+   "lang": {
+    "en": true,
+    "ja": false,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 12733,
+    "gamcheon": 14379
+   }
+  },
+  {
+   "name": "낙동강생태탐방선",
+   "district": "사하구",
+   "lat": 35.110455,
+   "lng": 128.94919,
+   "closedDays": "월,화,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": false,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 9316,
+    "gamcheon": 5703
+   }
+  },
+  {
+   "name": "광복기념관",
+   "district": "중구",
+   "lat": 35.111885,
+   "lng": 129.0284,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3939,
+    "gamcheon": 2497
+   }
+  },
+  {
+   "name": "부산시민공원",
+   "district": "진구",
+   "lat": 35.167164,
+   "lng": 129.05434,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 9865,
+    "gamcheon": 8933
+   }
+  },
+  {
+   "name": "조선통신사 역사관",
+   "district": "동구",
+   "lat": 35.13581,
+   "lng": 129.06206,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 6543,
+    "gamcheon": 6547
+   }
+  },
+  {
+   "name": "민주항쟁기념관",
+   "district": "중구",
+   "lat": 35.11026123,
+   "lng": 129.0277653,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": true
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3793,
+    "gamcheon": 2329
+   }
+  },
+  {
+   "name": "청사포항 다목적센터(청사랑)",
+   "district": "해운대구",
+   "lat": 35.160282,
+   "lng": 129.19128,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": true,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 16167,
+    "gamcheon": 18040
+   }
+  },
+  {
+   "name": "임시수도기념관",
+   "district": "서구",
+   "lat": 35.103542,
+   "lng": 129.01738,
+   "closedDays": "월,설,추석",
+   "summer": [
+    "10:00",
+    "17:00"
+   ],
+   "winter": [
+    "10:00",
+    "17:00"
+   ],
+   "staff": 1,
+   "lang": {
+    "en": false,
+    "ja": true,
+    "zh": false
+   },
+   "operator": "부산관광공사",
+   "open": "운영중",
+   "distM": {
+    "huinnyeoul": 3662,
+    "gamcheon": 1135
+   }
+  }
+ ]
+}

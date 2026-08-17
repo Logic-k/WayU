@@ -150,6 +150,17 @@ void _drainCancellations(WidgetTester tester) {
   }
 }
 
+/// 지역 시드의 체크포인트 id 목록.
+List<String> _checkpointIds(String regionId) {
+  final Map<String, dynamic> json =
+      jsonDecode(File('assets/regions/$regionId.json').readAsStringSync())
+          as Map<String, dynamic>;
+  return (json['checkpoints'] as List<dynamic>)
+      .cast<Map<String, dynamic>>()
+      .map((Map<String, dynamic> c) => c['id'] as String)
+      .toList(growable: false);
+}
+
 /// 화면에 그려질 지점들의 좌표를 시드에서 직접 읽는다(기대값 하드코딩 방지).
 /// [courseId]가 null이면 지역 전체.
 List<LatLng> _stopCoords(String regionId, String? courseId) {
@@ -261,7 +272,16 @@ void main() {
   testWidgets('지역 전체 지도는 모든 체크포인트를 마커로 그린다', (WidgetTester tester) async {
     await _pumpMap(tester, _app(regionId: 'gamcheon', tileDir: tileDir));
 
-    expect(find.byType(MarkerLayer), findsOneWidget);
+    // 레이어 개수를 세지 않는다 — 해설사의 집 레이어(부산관광공사 데이터)가
+    // 함께 있을 수 있다. 체크포인트 마커가 **id별로** 다 있는지를 본다.
+    final List<String> ids = _checkpointIds('gamcheon');
+    for (final String id in ids) {
+      expect(
+        find.byKey(ValueKey<String>('marker-$id')),
+        findsOneWidget,
+        reason: '$id 마커가 없습니다',
+      );
+    }
     // 코스를 안 줬으므로 폴리라인은 없다
     expect(find.byType(PolylineLayer<Object>), findsNothing);
   });
@@ -365,8 +385,10 @@ void main() {
         _app(regionId: cases.$2, courseId: cases.$3, tileDir: tileDir),
       );
 
+      // 해설사의 집 레이어가 함께 있을 수 있어 first를 쓴다 —
+      // 어느 레이어든 같은 MapCamera를 본다.
       final MapCamera camera = MapCamera.of(
-        tester.element(find.byType(MarkerLayer)),
+        tester.element(find.byType(MarkerLayer).first),
       );
       final LatLngBounds visible = camera.visibleBounds;
       final List<LatLng> points = _stopCoords(cases.$2, cases.$3);

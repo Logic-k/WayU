@@ -544,6 +544,54 @@ abstract class AppL10n {
   /// **'공유 시트에서 {channels}를 골라 보세요'**
   String shareChannelHint(String channels);
 
+  /// No description provided for @guideSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'문화관광해설'**
+  String get guideSectionTitle;
+
+  /// No description provided for @guideLangOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 언어로 해설을 받을 수 있습니다'**
+  String get guideLangOk;
+
+  /// No description provided for @guideLangNo.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 언어의 해설은 제공되지 않습니다. 앱의 4개 언어 해설을 이용해 주세요'**
+  String get guideLangNo;
+
+  /// No description provided for @guideNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 지역에는 문화관광해설사의 집이 없습니다. 앱이 4개 언어 해설을 제공합니다'**
+  String get guideNone;
+
+  /// No description provided for @guideSourceNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'출처: 부산관광공사 문화관광해설사의 집'**
+  String get guideSourceNote;
+
+  /// No description provided for @guideDistance.
+  ///
+  /// In ko, this message translates to:
+  /// **'{metres}m 거리'**
+  String guideDistance(int metres);
+
+  /// No description provided for @guideHours.
+  ///
+  /// In ko, this message translates to:
+  /// **'운영 {start}~{end}'**
+  String guideHours(String start, String end);
+
+  /// No description provided for @guideClosed.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴무 {days}'**
+  String guideClosed(String days);
+
   /// No description provided for @plannerTitle.
   ///
   /// In ko, this message translates to:

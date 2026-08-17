@@ -136,6 +136,18 @@
   "shareChannelHint": "可以在分享面板里选择 {channels}",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 
+  "guideSectionTitle": "文化观光解说",
+  "guideLangOk": "可以用你的语言获得现场解说",
+  "guideLangNo": "此处不提供该语言的解说，请使用本应用的四语解说",
+  "guideNone": "本区域没有文化观光解说员之家，本应用提供四种语言的解说",
+  "guideSourceNote": "数据来源：釜山观光公社 文化观光解说员之家",
+  "guideDistance": "距离 {metres} 米",
+  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "guideHours": "开放 {start}~{end}",
+  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "guideClosed": "休息日 {days}",
+  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
+
   "plannerTitle": "生成路线",
   "plannerGenerate": "生成路线",
   "plannerTimeLabel": "可用时间",

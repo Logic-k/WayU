@@ -136,6 +136,18 @@
   "shareChannelHint": "Look for {channels} in the share sheet",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 
+  "guideSectionTitle": "Cultural tour guides",
+  "guideLangOk": "On-site commentary is available in your language",
+  "guideLangNo": "No commentary in your language here — use the in-app commentary (4 languages)",
+  "guideNone": "No cultural tour guide house in this area. The app provides commentary in 4 languages",
+  "guideSourceNote": "Source: Busan Tourism Organization — Cultural Tour Guide Houses",
+  "guideDistance": "{metres} m away",
+  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "guideHours": "Open {start}–{end}",
+  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "guideClosed": "Closed {days}",
+  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
+
   "plannerTitle": "Build a course",
   "plannerGenerate": "Build course",
   "plannerTimeLabel": "Time available",

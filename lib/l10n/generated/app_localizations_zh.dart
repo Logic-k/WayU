@@ -261,6 +261,36 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
+  String get guideSectionTitle => '文化观光解说';
+
+  @override
+  String get guideLangOk => '可以用你的语言获得现场解说';
+
+  @override
+  String get guideLangNo => '此处不提供该语言的解说，请使用本应用的四语解说';
+
+  @override
+  String get guideNone => '本区域没有文化观光解说员之家，本应用提供四种语言的解说';
+
+  @override
+  String get guideSourceNote => '数据来源：釜山观光公社 文化观光解说员之家';
+
+  @override
+  String guideDistance(int metres) {
+    return '距离 $metres 米';
+  }
+
+  @override
+  String guideHours(String start, String end) {
+    return '开放 $start~$end';
+  }
+
+  @override
+  String guideClosed(String days) {
+    return '休息日 $days';
+  }
+
+  @override
   String get plannerTitle => '生成路线';
 
   @override
@@ -597,6 +627,36 @@ class AppL10nZhHant extends AppL10nZh {
   @override
   String shareChannelHint(String channels) {
     return '可以在分享面板中選擇 $channels';
+  }
+
+  @override
+  String get guideSectionTitle => '文化觀光解說';
+
+  @override
+  String get guideLangOk => '可以用你的語言獲得現場解說';
+
+  @override
+  String get guideLangNo => '此處不提供該語言的解說，請改用本應用的四語解說';
+
+  @override
+  String get guideNone => '本區域沒有文化觀光解說員之家，本應用提供四種語言的解說';
+
+  @override
+  String get guideSourceNote => '資料來源：釜山觀光公社 文化觀光解說員之家';
+
+  @override
+  String guideDistance(int metres) {
+    return '距離 $metres 公尺';
+  }
+
+  @override
+  String guideHours(String start, String end) {
+    return '開放 $start~$end';
+  }
+
+  @override
+  String guideClosed(String days) {
+    return '休息日 $days';
   }
 
   @override

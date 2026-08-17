@@ -172,6 +172,18 @@
   "shareChannelHint": "공유 시트에서 {channels}를 골라 보세요",
   "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
 
+  "guideSectionTitle": "문화관광해설",
+  "guideLangOk": "내 언어로 해설을 받을 수 있습니다",
+  "guideLangNo": "이 언어의 해설은 제공되지 않습니다. 앱의 4개 언어 해설을 이용해 주세요",
+  "guideNone": "이 지역에는 문화관광해설사의 집이 없습니다. 앱이 4개 언어 해설을 제공합니다",
+  "guideSourceNote": "출처: 부산관광공사 문화관광해설사의 집",
+  "guideDistance": "{metres}m 거리",
+  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "guideHours": "운영 {start}~{end}",
+  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "guideClosed": "휴무 {days}",
+  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
+
   "plannerTitle": "코스 만들기",
   "plannerGenerate": "코스 만들기",
   "plannerTimeLabel": "쓸 수 있는 시간",

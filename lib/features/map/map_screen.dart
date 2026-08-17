@@ -6,6 +6,8 @@ import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/core/ui/async_view.dart';
+import 'package:wayu/data/guides/guide_repository.dart';
+import 'package:wayu/domain/guides/guide_house.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/data/tiles/tile_archive_service.dart';
 import 'package:wayu/data/tiles/tile_cache.dart';
@@ -80,6 +82,13 @@ class _RegionMapState extends ConsumerState<_RegionMap> {
     final AppLocale locale = ref.watch(effectiveLocaleProvider);
     final AsyncValue<PmTilesVectorTileProvider> tiles = ref.watch(
       pmTilesProvider,
+    );
+    // 부산관광공사 문화관광해설사의 집(15112288). 실패하면 마커만 빠진다.
+    final List<GuideHouse> guides = foldAsync<GuideHouses, List<GuideHouse>>(
+      ref.watch(guideHousesProvider),
+      loading: () => const <GuideHouse>[],
+      error: (Object _) => const <GuideHouse>[],
+      data: (GuideHouses d) => d.near(region.bounds.center),
     );
 
     final Course? course = courseId == null
@@ -179,6 +188,23 @@ class _RegionMapState extends ConsumerState<_RegionMap> {
                             strokeWidth: 4,
                             color: Theme.of(context).colorScheme.primary,
                           ),
+                        ],
+                      ),
+                    // 해설사의 집은 체크포인트보다 **먼저** 그린다 —
+                    // 겹칠 때 여행 지점이 위에 오는 편이 맞다.
+                    if (guides.isNotEmpty)
+                      MarkerLayer(
+                        markers: <Marker>[
+                          for (final GuideHouse g in guides)
+                            Marker(
+                              point: g.coord,
+                              width: 34,
+                              height: 34,
+                              child: _GuideMarker(
+                                house: g,
+                                supported: g.supportsLocale(locale),
+                              ),
+                            ),
                         ],
                       ),
                     MarkerLayer(
@@ -440,6 +466,39 @@ class _CheckpointMarker extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// 문화관광해설사의 집 마커 (부산관광공사 15112288).
+///
+/// 내 언어로 해설을 받을 수 있는지를 **색으로 구분한다** — 감천은 해설사의 집이
+/// 있지만 중국어 안내가 없어, 중화권 사용자에게는 이 구분이 실제 정보가 된다.
+class _GuideMarker extends StatelessWidget {
+  const _GuideMarker({required this.house, required this.supported});
+
+  final GuideHouse house;
+  final bool supported;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: house.name,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: supported ? scheme.tertiary : scheme.surfaceContainerHighest,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: Center(
+          child: Icon(
+            Icons.record_voice_over,
+            size: 16,
+            color: supported ? Colors.white : scheme.outline,
+          ),
+        ),
       ),
     );
   }

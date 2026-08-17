@@ -5,6 +5,7 @@ import 'package:wayu/core/ui/async_view.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/features/checkin/checkin_screen.dart';
+import 'package:wayu/features/guides/guide_section.dart';
 import 'package:wayu/features/map/map_screen.dart';
 import 'package:wayu/features/planner/planner_screen.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
@@ -74,7 +75,10 @@ class CheckpointListScreen extends ConsumerWidget {
                   locale: locale,
                   regionId: region.id,
                 ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              // 부산관광공사 문화관광해설사의 집(15112288) — 사람 해설과 앱 해설을 잇는다.
+              GuideSection(region: region),
+              const SizedBox(height: 16),
               _SectionTitle(text: l10n.checkpointsSectionTitle),
               for (final Checkpoint checkpoint in region.checkpoints)
                 _CheckpointTile(

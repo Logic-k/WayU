@@ -263,6 +263,36 @@ class AppL10nKo extends AppL10n {
   }
 
   @override
+  String get guideSectionTitle => '문화관광해설';
+
+  @override
+  String get guideLangOk => '내 언어로 해설을 받을 수 있습니다';
+
+  @override
+  String get guideLangNo => '이 언어의 해설은 제공되지 않습니다. 앱의 4개 언어 해설을 이용해 주세요';
+
+  @override
+  String get guideNone => '이 지역에는 문화관광해설사의 집이 없습니다. 앱이 4개 언어 해설을 제공합니다';
+
+  @override
+  String get guideSourceNote => '출처: 부산관광공사 문화관광해설사의 집';
+
+  @override
+  String guideDistance(int metres) {
+    return '${metres}m 거리';
+  }
+
+  @override
+  String guideHours(String start, String end) {
+    return '운영 $start~$end';
+  }
+
+  @override
+  String guideClosed(String days) {
+    return '휴무 $days';
+  }
+
+  @override
   String get plannerTitle => '코스 만들기';
 
   @override

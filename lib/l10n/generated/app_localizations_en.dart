@@ -277,6 +277,39 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
+  String get guideSectionTitle => 'Cultural tour guides';
+
+  @override
+  String get guideLangOk => 'On-site commentary is available in your language';
+
+  @override
+  String get guideLangNo =>
+      'No commentary in your language here — use the in-app commentary (4 languages)';
+
+  @override
+  String get guideNone =>
+      'No cultural tour guide house in this area. The app provides commentary in 4 languages';
+
+  @override
+  String get guideSourceNote =>
+      'Source: Busan Tourism Organization — Cultural Tour Guide Houses';
+
+  @override
+  String guideDistance(int metres) {
+    return '$metres m away';
+  }
+
+  @override
+  String guideHours(String start, String end) {
+    return 'Open $start–$end';
+  }
+
+  @override
+  String guideClosed(String days) {
+    return 'Closed $days';
+  }
+
+  @override
   String get plannerTitle => 'Build a course';
 
   @override
