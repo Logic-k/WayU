@@ -1,0 +1,59 @@
+# Cost & License Audit (규칙 1 ZERO-COST)
+
+> 새 의존성·데이터·서비스는 **추가 전** 여기에 행을 만든다. 라이선스는 pub cache의 LICENSE 원문 1~2행을 확인해 기록(2026-08-17).
+> 허용: MIT / BSD / Apache-2.0 / OFL / CC0 / ODbL(데이터, 저작자표시). 금지: GPL/AGPL/LGPL(정적 링크), 유료·카드 필수 서비스.
+
+## 1. Flutter 패키지 (해소 버전 = 스크래치패드 spike, Flutter 3.41.5)
+
+| 패키지 | 버전 | 라이선스(원문 확인) | 용도 | 비용 | 비고 |
+|---|---|---|---|---|---|
+| flutter_riverpod / riverpod | 3.3.2 | MIT (Remi Rousselet) | 상태관리 | 0 | |
+| hive_ce | 2.19.3 | BSD-3 (Aaron DeLory 2025) + Apache-2.0 | 로컬 DB(여권·설정) | 0 | 원본 hive 금지 |
+| hive_ce_flutter | 2.3.4 | BSD-3/Apache-2.0 | Flutter 초기화 | 0 | |
+| geolocator | 14.0.2 | MIT (Baseflow) | 위치 | 0 | |
+| flutter_compass | 0.8.1 | MIT (Hemanth Raj) | 방위각 1차 | 0 | 21개월 미갱신, Android null 가능 |
+| sensors_plus | 7.1.0 | BSD-3 (Chromium Authors) | magnetometer 폴백 | 0 | |
+| camera | 0.11.4 | BSD-3 (Flutter Authors) | 라이트 AR 프리뷰 | 0 | |
+| mobile_scanner | 7.4.0 | BSD-3 (Julian Steenbakker) | QR | 0 | bundled ML Kit(무료, Google ML Kit 약관) — D-02 |
+| share_plus | 12.0.2 | BSD-3 (Flutter project authors) | 시스템 공유 시트 | 0 | 개별 SNS SDK 금지 |
+| latlong2 | 0.9.1 | Apache-2.0 (Michael Mitterer) | 좌표/거리 | 0 | |
+| path_provider | 2.1.6 | BSD-3 | PMTiles 에셋 복사 경로 | 0 | |
+| intl / flutter_localizations | 0.20.2 / SDK | BSD-3 | i18n | 0 | |
+| flutter_map | **7.0.2 (D-01 A 확정)** | BSD-3 | 지도 | 0 | pubspec에 반영됨 |
+| vector_map_tiles | 8.0.0 | BSD-3 (David Green) | 벡터 렌더 (A) | 0 | flutter_map ^7.0.2 |
+| vector_map_tiles_pmtiles | 1.5.0 | MIT (Joscha Eckert) | PMTiles 벡터 프로바이더 (A) | 0 | Protomaps 테마 CC0 내장 |
+| vector_tile_renderer / vector_tile | 5.2.1 / 2.0.1 | BSD-3 / MIT | (A 전이) | 0 | |
+| pmtiles | 1.3.0 | BSD-2 (Andrew Brampton) | PMTiles 읽기 | 0 | |
+| flutter_map_pmtiles | 1.0.5 | MIT (Joscha Eckert) | 래스터 프로바이더 (B) | 0 | |
+| flutter_lints | 6.0.0 | BSD-3 | dev | 0 | |
+
+**금지·제외 목록**: flutter_map_tile_caching(GPL-3), ar_flutter_plugin·arcore_flutter_plugin(규칙 2), google_maps_flutter(GMS·빌링 계정), 원본 hive(미유지보수), 유료 지도 SDK 전부.
+
+## 2. 데이터·에셋
+
+| 항목 | 라이선스/조건 | 비용 | 비고 |
+|---|---|---|---|
+| Protomaps 일일 플래닛 빌드 추출본(.pmtiles) | ODbL(OSM) — 앱 내 저작자표시 "© OpenStreetMap contributors · Protomaps" 필수 | 0 | `pmtiles extract` 사용, OSM 타일서버 미접촉 |
+| Protomaps basemap 테마 | CC0 | 0 | vector_map_tiles_pmtiles 내장 |
+| Noto Sans KR / SC / TC | SIL OFL 1.1 | 0 | D-03, 사람이 다운로드 |
+| 스탬프/AR 오버레이 이미지 | 자체 제작(SVG/PNG) 또는 CC0 | 0 | 유료 스톡 금지 |
+| 공공데이터(아래 3절) | 이용허락범위 제한 없음 | 0 | 출처 표기 |
+
+## 3. 외부 서비스 / API
+
+| 서비스 | 무료 조건 | 한도 | 카드 | 비고 |
+|---|---|---|---|---|
+| data.go.kr 부산명소정보 15063481 | 무료, 제한 없음 | 개발 10,000/일 | 불요 | Kr/En/Ja/Zhs/Zht |
+| data.go.kr TourAPI KorService2 15101578 | 무료 | 개발 1,000/일 | 불요 | |
+| data.go.kr TourAPI ChsService2 15101764 | 무료 | 개발 1,000/일 | 불요 | |
+| data.go.kr TourAPI ChtService2 15101769 | 무료 | 개발 1,000/일 | 불요 | |
+| 부산 빅데이터포털 유동인구 / 관광실태조사 / 버스정보 | 파일·API 확인 M2 | — | 불요 | TODO(verify) |
+| Gemini API 무료 티어(AI Studio) | 무료, 학습 활용 가능(약관) | Flash-Lite ≈1,000~1,500 RPD(상충, M5 실측) | 불요 | 규칙 4 준수 |
+| Groq / OpenRouter free / Cerebras (대안) | 무료 티어 | 미실측 | 불요 | M5 |
+
+## 4. 도구(개발기, 앱에 미포함)
+| 도구 | 라이선스 | 용도 |
+|---|---|---|
+| go-pmtiles CLI | BSD-3 | extract/convert |
+| QGIS (B 경로만) | GPL-2+ | 데스크톱 렌더 — 산출 데이터만 사용, 앱 링크 없음 |
+| Google AI Studio | 무료 | 쿼터 실측 |

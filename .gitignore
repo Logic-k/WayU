@@ -1,0 +1,40 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/settings.json
+pubspec.lock.bak
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/key.properties
+android/app/.cxx/
+*.jks
+*.keystore
+
+# Generated l10n (kept out if generated to .dart_tool; keep if synthetic-package false)
+# lib/l10n/generated/
+
+# Secrets — 절대 커밋 금지 (규칙 4·ZERO-COST 키 노출 방지)
+.env
+.env.*
+secrets/
+lib/config/secrets.dart
+
+# Large assets built by pipeline (커밋은 소용량 확정본만)
+assets/tiles/*.pmtiles.tmp
+*.osm.pbf
+*.mbtiles
+
+# Claude Code local permission overrides (개인 설정)
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store

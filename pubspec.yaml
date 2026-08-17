@@ -1,0 +1,61 @@
+name: wayu
+description: "WayU — 부산 골목여행 AR 스탬프 앱 (부산관광공사 공공데이터·AI 활용 공모전 MVP)"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0
+
+# 의존성 추가 전 docs/cost-audit.md에 라이선스·무료조건 기록 필수 (CLAUDE.md 규칙 1)
+# 지도 스택은 D-01 = [A] 벡터 PMTiles 확정 → flutter_map 7.0.2 계열 고정
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
+  # 상태관리
+  flutter_riverpod: ^3.0.0
+
+  # 로컬 영속화 (M6 여권) — 원본 hive 사용 금지
+  hive_ce: ^2.19.0
+  hive_ce_flutter: ^2.3.0
+  path_provider: ^2.1.0
+
+  # 좌표/거리 (M1부터 시드 검증에 사용)
+  latlong2: ^0.9.0
+
+  # 지도 (M3에서 활성화) — D-01 [A]
+  flutter_map: ^7.0.2
+  vector_map_tiles: ^8.0.0
+  vector_map_tiles_pmtiles: ^1.5.0
+  pmtiles: ^1.2.0
+
+  # 센서/체크인 (M4에서 활성화)
+  geolocator: ^14.0.0
+  flutter_compass: ^0.8.1
+  sensors_plus: ^7.0.0
+  camera: ^0.11.0
+  mobile_scanner: ^7.0.0
+
+  # 공유 (M6) — 개별 SNS SDK 금지, 시스템 공유 시트만
+  share_plus: ^12.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/regions/
+
+  # D-03 폰트 번들은 M6 전 결정. M1은 시스템 폰트 + fontFamilyFallback 사용.
+  # fonts:
+  #   - family: NotoSansKR
+  #     fonts:
+  #       - asset: assets/fonts/NotoSansKR-Regular.ttf

@@ -1,0 +1,29 @@
+# Data Mapping — 기능 ← 공공데이터 1:1 표
+
+> 심사 핵심("공공데이터가 기능의 엔진"). 모든 기능은 최소 1개의 공공데이터에 매핑되어야 하며, 매핑이 없는 기능은 backlog로 내린다.
+> 상태: 🟢 실호출 확인 · 🟡 스펙 확인(mock) · ⚪ 미착수 · 🔴 매핑 불가
+
+| # | 기능 | 사용 데이터(제공기관 / ID) | 필드 → 앱 필드 | 사용 시점 | 상태 |
+|---|---|---|---|---|---|
+| F1 | 지역·체크포인트 기본정보(국문) | 부산광역시_부산명소정보 / 15063481 `getAttractionKr` | MAIN_TITLE→names.ko, ADDR1→address, LAT/LNG→coord(앵커), ITEMCNTNTS→story.ko(요약), MAIN_IMG_THUMB→imageUrl | 빌드타임 시드 보강 + 온라인 갱신 | 🟡 |
+| F2 | 간체 명칭·설명 | 부산명소정보 `getAttractionZhs` / TourAPI ChsService2 15101764 `searchKeyword2`·`detailCommon2` | title/overview→names.zh-Hans, story.zh-Hans | 시드 보강(오프라인 번들) | 🟡 |
+| F3 | 번체 명칭·설명 | 부산명소정보 `getAttractionZht` / TourAPI **ChtService2 15101769** | →names.zh-Hant, story.zh-Hant (간체 자형 변환 금지) | 시드 보강 | 🟡 |
+| F4 | 영문 명칭·설명 | 부산명소정보 `getAttractionEn` / TourAPI EngService2 15101753 | →names.en, story.en | 시드 보강 | 🟡 |
+| F5 | 코스 플래너 — 시간·난이도 가중치 | 부산 관광실태조사(체류시간·선호 활동) | 평균 체류시간→durationMin 기본값, 선호→interest 가중치 | 온디바이스 규칙 기반 | ⚪ TODO(verify: 데이터셋 ID) |
+| F6 | 혼잡 힌트(crowdHint) | 부산 빅데이터포털 유동인구(시간대별) | peak 시간대→crowdHint.peak, source | 시드에 정적 반영 + 플래너 회피 가중 | ⚪ TODO(verify) |
+| F7 | 코스 연결 교통(감천↔흰여울) | 부산버스정보(정류소·노선) | 최근접 정류소→course.transitHint | 온라인 시 표시, 오프라인은 시드 정적값 | ⚪ TODO(verify) |
+| F8 | 오프라인 지도 | OpenStreetMap(Protomaps 추출, ODbL) — 공공데이터 아님, 보조 | 타일 | 항상 | 🟡 |
+| F9 | 무장애 정보(accessibility 보강) | TourAPI 무장애 여행 정보 KorWithService2 15101897 | 경사·계단·휠체어→accessibility | 시드 보강 | ⚪ |
+| F10 | 체크인 반경 산정 | (자체) + 골목 GPS 오차 실측 | gpsRadiusM | M4 | — |
+
+## M1 시점 실제 연결 상태 (2026-08-17)
+- 시드 JSON의 `dataSources`에 `busan-attraction:15063481`, `tourapi-kor:15101578`, `tourapi-chs:15101764`, `tourapi-cht:15101769`를 **선언**했고, 두 지역 모두 부산명소정보와 번체 서비스를 포함하는지 테스트로 강제한다(`region_seed_test.dart`).
+- 다만 **실 API 호출은 아직 0건**이다. F1~F4의 4로케일 텍스트는 현재 수기 작성분이며, `sourceRefs.busanAttractionUcSeq`는 흰여울(`255`) 한 건만 채워져 있다.
+- 앱 하단에 `dataAttribution` 문자열(4로케일)로 출처를 항상 노출한다.
+- **M2의 첫 작업**: 키 발급 후 `getAttractionKr/Zhs/Zht` + `searchKeyword2`를 실호출해 위 표의 상태를 🟡 → 🟢으로 올리고, 응답 필드를 시드에 반영한다.
+
+## 시드 보강 파이프라인(M2에서 구현)
+`tool/enrich_seed.dart`(개발기 전용): 시드 JSON의 `sourceRefs`(부산명소 UC_SEQ / TourAPI contentId)를 읽어 4언어 필드를 채우고 diff를 출력 → 사람이 검토(`TODO(native-review)`) 후 커밋. 앱 런타임은 번들 JSON만 읽어 오프라인 보장.
+
+## 데이터 출처 표기(앱 내 About + pitch.md)
+"본 앱은 부산광역시 부산명소정보, 한국관광공사 TourAPI(국문·중문간체·중문번체·영문), 부산 빅데이터포털, 부산버스정보를 활용합니다. 지도 © OpenStreetMap contributors · Protomaps."

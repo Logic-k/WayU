@@ -1,0 +1,88 @@
+{
+  "@@locale": "ko",
+
+  "appName": "WayU",
+  "@appName": {
+    "description": "앱 이름. 모든 로케일에서 동일하게 유지한다."
+  },
+
+  "appTagline": "부산 골목여행 스탬프",
+  "@appTagline": {
+    "description": "언어 선택 화면의 부제"
+  },
+
+  "languageSelectTitle": "언어를 선택하세요",
+  "@languageSelectTitle": {
+    "description": "첫 화면 제목. 각 로케일 자국어로 표기"
+  },
+
+  "languageNameKo": "한국어",
+  "languageNameZhHans": "简体中文",
+  "languageNameZhHant": "繁體中文",
+  "languageNameEn": "English",
+  "@languageNameKo": {
+    "description": "언어 이름은 로케일과 무관하게 항상 자국어 표기(endonym) — 번역하지 않는다."
+  },
+
+  "continueLabel": "계속",
+
+  "regionListTitle": "여행지 선택",
+  "@regionListTitle": {
+    "description": "지역 목록 화면 제목"
+  },
+
+  "checkpointCount": "{count}개 체크포인트",
+  "@checkpointCount": {
+    "description": "지역 카드의 체크포인트 수",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "courseCount": "{count}개 코스",
+  "@courseCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "durationMinutes": "약 {minutes}분",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+
+  "coursesSectionTitle": "추천 코스",
+  "checkpointsSectionTitle": "체크포인트",
+
+  "difficultyEasy": "쉬움",
+  "difficultyNormal": "보통",
+  "difficultyHard": "어려움",
+
+  "accessibilityStairs": "계단",
+  "accessibilitySteep": "급경사",
+  "accessibilityWheelchair": "휠체어 접근 가능",
+
+  "crowdPeakLabel": "혼잡 시간대 {peak}",
+  "@crowdPeakLabel": {
+    "placeholders": {
+      "peak": { "type": "String" }
+    }
+  },
+
+  "offlineReadyNotice": "네트워크 없이 사용할 수 있습니다",
+  "@offlineReadyNotice": {
+    "description": "오프라인 동작(규칙 6)을 사용자에게 알리는 배너"
+  },
+
+  "dataAttribution": "출처: 부산광역시 부산명소정보, 한국관광공사 TourAPI",
+  "@dataAttribution": {
+    "description": "공공데이터 출처 표기. 지도 저작자표시는 M3에서 별도 추가"
+  },
+
+  "seedCoordNotice": "좌표는 현장 검증 전 추정값입니다",
+  "@seedCoordNotice": {
+    "description": "coordSource=estimate 인 체크포인트에 표시"
+  }
+}

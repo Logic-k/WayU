@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 2,
+  "id": "gamcheon",
+  "name": {
+    "ko": "감천문화마을",
+    "zh-Hans": "甘川文化村",
+    "zh-Hant": "甘川文化村",
+    "en": "Gamcheon Culture Village"
+  },
+  "description": {
+    "ko": "산비탈을 따라 계단식으로 들어선 집들이 층층이 이어지는 마을. 골목마다 예술 작품과 작은 상점이 숨어 있습니다.",
+    "zh-Hans": "沿山坡呈阶梯状层层排列的村落，每条巷子里都藏着艺术作品与小店。",
+    "zh-Hant": "沿山坡呈階梯狀層層排列的村落，每條巷弄裡都藏著藝術作品與小店。",
+    "en": "A hillside village of houses stacked in terraces, with artworks and small shops tucked into every lane."
+  },
+  "districtName": {
+    "ko": "사하구",
+    "zh-Hans": "沙下区",
+    "zh-Hant": "沙下區",
+    "en": "Saha-gu"
+  },
+  "bounds": {
+    "minLat": 35.0930,
+    "minLng": 129.0060,
+    "maxLat": 35.1010,
+    "maxLng": 129.0140
+  },
+  "dataSources": [
+    "busan-attraction:15063481",
+    "tourapi-kor:15101578",
+    "tourapi-chs:15101764",
+    "tourapi-cht:15101769"
+  ],
+  "checkpoints": [
+    {
+      "id": "gc-01",
+      "name": {
+        "ko": "감천문화마을 안내센터",
+        "zh-Hans": "甘川文化村游客中心",
+        "zh-Hant": "甘川文化村遊客中心",
+        "en": "Gamcheon Village Information Center"
+      },
+      "story": {
+        "ko": "마을 지도와 스탬프 안내를 받는 출발점입니다. 골목이 좁고 주민이 사는 곳이니 조용히 걸어 주세요.",
+        "zh-Hans": "领取村落地图与集章指南的起点。巷子狭窄且有居民居住，请轻声慢行。",
+        "zh-Hant": "領取村落地圖與集章指南的起點。巷弄狹窄且有居民居住，請輕聲慢行。",
+        "en": "The starting point for village maps and stamp guides. The lanes are narrow and lived-in — please walk quietly."
+      },
+      "qrLocationHint": {
+        "ko": "안내센터 정문 왼쪽 기둥에 QR이 붙어 있습니다.",
+        "zh-Hans": "QR 码贴在游客中心正门左侧的柱子上。",
+        "zh-Hant": "QR Code 貼在遊客中心正門左側的柱子上。",
+        "en": "The QR code is on the pillar to the left of the main entrance."
+      },
+      "coord": { "lat": 35.09760, "lng": 129.01050 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 40,
+        "qrPayload": "wayu:v1:gamcheon:gc-01"
+      },
+      "accessibility": { "stairs": 0, "steepGrade": false, "wheelchair": true },
+      "crowdHint": { "peak": "11:00-14:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-01.png",
+      "tags": ["info", "start", "stamp"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-02",
+      "name": {
+        "ko": "하늘마루 전망대",
+        "zh-Hans": "天空观景台",
+        "zh-Hant": "天空觀景台",
+        "en": "Haneulmaru Observatory"
+      },
+      "story": {
+        "ko": "마을 전체가 한 장에 담기는 자리입니다. 층층이 쌓인 지붕 색이 가장 잘 보입니다.",
+        "zh-Hans": "能把整个村落收进一张照片的位置，层层屋顶的色彩在这里最清晰。",
+        "zh-Hant": "能把整座村落收進一張照片的位置，層層屋頂的色彩在這裡最清晰。",
+        "en": "The spot where the whole village fits in one frame, with its stacked rooftops at their most vivid."
+      },
+      "qrLocationHint": {
+        "ko": "전망대 난간 중앙 안내판 아래에 있습니다.",
+        "zh-Hans": "在观景台栏杆中央指示牌的下方。",
+        "zh-Hant": "在觀景台欄杆中央指示牌的下方。",
+        "en": "Below the central sign on the observatory railing."
+      },
+      "coord": { "lat": 35.09800, "lng": 129.01000 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 35,
+        "qrPayload": "wayu:v1:gamcheon:gc-02"
+      },
+      "accessibility": { "stairs": 12, "steepGrade": false, "wheelchair": false },
+      "crowdHint": { "peak": "12:00-15:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-02.png",
+      "tags": ["viewpoint", "photo", "landmark"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-03",
+      "name": {
+        "ko": "어린왕자와 사막여우",
+        "zh-Hans": "小王子与沙漠狐",
+        "zh-Hant": "小王子與沙漠狐",
+        "en": "The Little Prince and the Fox"
+      },
+      "story": {
+        "ko": "마을에서 줄이 가장 길게 서는 포토존입니다. 난간 너머는 절벽이니 앉지 마세요.",
+        "zh-Hans": "村里排队最长的拍照点。栏杆外侧是悬崖，请勿坐上去。",
+        "zh-Hant": "村裡排隊最長的拍照點。欄杆外側是懸崖，請勿坐上去。",
+        "en": "The village's longest photo queue. Beyond the railing is a drop — do not sit on it."
+      },
+      "qrLocationHint": {
+        "ko": "포토존 대기줄 시작 지점 바닥 표지 옆에 있습니다.",
+        "zh-Hans": "在拍照点排队起点的地面标识旁。",
+        "zh-Hant": "在拍照點排隊起點的地面標示旁。",
+        "en": "Beside the floor marker where the photo queue starts."
+      },
+      "coord": { "lat": 35.09720, "lng": 129.01120 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-03"
+      },
+      "accessibility": { "stairs": 20, "steepGrade": false, "wheelchair": false },
+      "crowdHint": { "peak": "12:00-16:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-03.png",
+      "tags": ["photo", "landmark", "art"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-04",
+      "name": {
+        "ko": "작은박물관",
+        "zh-Hans": "小小博物馆",
+        "zh-Hant": "小小博物館",
+        "en": "Gamcheon Little Museum"
+      },
+      "story": {
+        "ko": "피란 시절 살림살이와 마을의 재생 과정을 모아 둔 작은 전시관입니다.",
+        "zh-Hans": "收藏避难时期生活用品与村落再生过程的小型展馆。",
+        "zh-Hant": "收藏避難時期生活用品與村落再生過程的小型展館。",
+        "en": "A small exhibit of refugee-era household objects and the village's regeneration story."
+      },
+      "qrLocationHint": {
+        "ko": "전시관 입구 안내문 옆 벽면에 있습니다.",
+        "zh-Hans": "在展馆入口说明牌旁的墙面上。",
+        "zh-Hant": "在展館入口說明牌旁的牆面上。",
+        "en": "On the wall beside the entrance notice."
+      },
+      "coord": { "lat": 35.09680, "lng": 129.01180 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-04"
+      },
+      "accessibility": { "stairs": 35, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "13:00-16:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-04.png",
+      "tags": ["history", "museum", "indoor"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-05",
+      "name": {
+        "ko": "감내어울터",
+        "zh-Hans": "甘内共享中心",
+        "zh-Hant": "甘內共享中心",
+        "en": "Gamnae Eoulteo Community Hall"
+      },
+      "story": {
+        "ko": "주민 공동시설이자 여행자 쉼터입니다. 화장실과 앉을 자리가 있습니다.",
+        "zh-Hans": "既是居民共用设施，也是旅客的休息处，设有洗手间与座位。",
+        "zh-Hant": "既是居民共用設施，也是旅客的休息處，設有洗手間與座位。",
+        "en": "A community facility that doubles as a rest stop, with restrooms and seating."
+      },
+      "qrLocationHint": {
+        "ko": "1층 출입문 안쪽 게시판에 있습니다.",
+        "zh-Hans": "在一楼出入口内侧的公告板上。",
+        "zh-Hant": "在一樓出入口內側的公告欄上。",
+        "en": "On the notice board just inside the ground-floor door."
+      },
+      "coord": { "lat": 35.09640, "lng": 129.01100 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 30,
+        "qrPayload": "wayu:v1:gamcheon:gc-05"
+      },
+      "accessibility": { "stairs": 8, "steepGrade": false, "wheelchair": false },
+      "crowdHint": { "peak": "12:00-15:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-05.png",
+      "tags": ["rest", "restroom", "local"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-06",
+      "name": {
+        "ko": "빛의 집",
+        "zh-Hans": "光之家",
+        "zh-Hant": "光之家",
+        "en": "House of Light"
+      },
+      "story": {
+        "ko": "빈집을 고쳐 만든 빛 설치 작품입니다. 안쪽은 어두우니 발밑을 살피세요.",
+        "zh-Hans": "由空屋改造而成的光影装置作品，室内较暗，请留意脚下。",
+        "zh-Hant": "由空屋改造而成的光影裝置作品，室內較暗，請留意腳下。",
+        "en": "A light installation built inside a renovated empty house. It is dark inside — watch your step."
+      },
+      "qrLocationHint": {
+        "ko": "작품 입구 문틀 오른쪽에 있습니다.",
+        "zh-Hans": "在作品入口门框右侧。",
+        "zh-Hant": "在作品入口門框右側。",
+        "en": "On the right side of the entrance door frame."
+      },
+      "coord": { "lat": 35.09600, "lng": 129.01040 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-06"
+      },
+      "accessibility": { "stairs": 46, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "13:00-16:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-06.png",
+      "tags": ["art", "indoor", "photo"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-07",
+      "name": {
+        "ko": "평화의 집",
+        "zh-Hans": "和平之家",
+        "zh-Hant": "和平之家",
+        "en": "House of Peace"
+      },
+      "story": {
+        "ko": "마을 예술 프로젝트로 되살아난 집입니다. 옥상에서 골목 아래쪽이 내려다보입니다.",
+        "zh-Hans": "因村落艺术项目而重生的房子，从屋顶可俯瞰下方巷弄。",
+        "zh-Hant": "因村落藝術計畫而重生的房子，從屋頂可俯瞰下方巷弄。",
+        "en": "A house revived through the village art project; the roof looks down over the lanes below."
+      },
+      "qrLocationHint": {
+        "ko": "마당 입구 안내석 위에 있습니다.",
+        "zh-Hans": "在院子入口的说明石上。",
+        "zh-Hant": "在院子入口的說明石上。",
+        "en": "On the information stone at the yard entrance."
+      },
+      "coord": { "lat": 35.09560, "lng": 129.00980 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-07"
+      },
+      "accessibility": { "stairs": 52, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "13:00-16:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-07.png",
+      "tags": ["art", "viewpoint", "history"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-08",
+      "name": {
+        "ko": "감내카페 북쉼터",
+        "zh-Hans": "甘内书咖啡",
+        "zh-Hant": "甘內書咖啡",
+        "en": "Gamnae Book Cafe"
+      },
+      "story": {
+        "ko": "주민이 운영하는 책 있는 카페입니다. 창가 자리에서 마을 지붕이 보입니다.",
+        "zh-Hans": "由居民经营的书香咖啡馆，窗边座位可以看到村落屋顶。",
+        "zh-Hant": "由居民經營的書香咖啡館，窗邊座位可以看到村落屋頂。",
+        "en": "A resident-run cafe with books; the window seats look out over the rooftops."
+      },
+      "qrLocationHint": {
+        "ko": "카운터 옆 메뉴판 아래에 있습니다.",
+        "zh-Hans": "在柜台旁菜单牌的下方。",
+        "zh-Hant": "在櫃台旁菜單牌的下方。",
+        "en": "Below the menu board next to the counter."
+      },
+      "coord": { "lat": 35.09600, "lng": 129.00920 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-08"
+      },
+      "accessibility": { "stairs": 30, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "14:00-17:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-08.png",
+      "tags": ["cafe", "rest", "local"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-09",
+      "name": {
+        "ko": "별보러가는 계단",
+        "zh-Hans": "看星星的阶梯",
+        "zh-Hant": "看星星的階梯",
+        "en": "Stairway to the Stars"
+      },
+      "story": {
+        "ko": "148개 계단이 하늘로 곧장 올라갑니다. 천천히 오르되 중간 참에서 한 번 쉬어 가세요.",
+        "zh-Hans": "148 级台阶笔直通向天空。请慢慢往上走，并在中途平台稍作休息。",
+        "zh-Hant": "148 級階梯筆直通往天空。請慢慢往上走，並在中途平台稍作休息。",
+        "en": "One hundred and forty-eight steps rising straight toward the sky — take it slowly and rest at the landing."
+      },
+      "qrLocationHint": {
+        "ko": "계단 아래 첫 단 옆 표지판에 있습니다.",
+        "zh-Hans": "在台阶最下方第一级旁的指示牌上。",
+        "zh-Hant": "在階梯最下方第一級旁的指示牌上。",
+        "en": "On the sign beside the bottom step."
+      },
+      "coord": { "lat": 35.09660, "lng": 129.00880 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 30,
+        "qrPayload": "wayu:v1:gamcheon:gc-09"
+      },
+      "accessibility": { "stairs": 148, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "14:00-17:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-09.png",
+      "tags": ["stairs", "photo", "landmark"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-10",
+      "name": {
+        "ko": "등대 포토존",
+        "zh-Hans": "灯塔拍照点",
+        "zh-Hant": "燈塔拍照點",
+        "en": "Lighthouse Photo Spot"
+      },
+      "story": {
+        "ko": "골목 끝에 세워진 작은 등대 조형물입니다. 바다는 보이지 않지만 항구 마을의 상징입니다.",
+        "zh-Hans": "巷弄尽头的小型灯塔造型物。虽看不到大海，却是港口村落的象征。",
+        "zh-Hant": "巷弄盡頭的小型燈塔造型物。雖看不到大海，卻是港口村落的象徵。",
+        "en": "A small lighthouse sculpture at the end of a lane — no sea in view, but a symbol of this port village."
+      },
+      "qrLocationHint": {
+        "ko": "조형물 받침대 뒤쪽에 있습니다.",
+        "zh-Hans": "在造型物底座的背面。",
+        "zh-Hant": "在造型物底座的背面。",
+        "en": "On the back of the sculpture's base."
+      },
+      "coord": { "lat": 35.09720, "lng": 129.00840 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 25,
+        "qrPayload": "wayu:v1:gamcheon:gc-10"
+      },
+      "accessibility": { "stairs": 40, "steepGrade": true, "wheelchair": false },
+      "crowdHint": { "peak": "13:00-16:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-10.png",
+      "tags": ["photo", "art", "landmark"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-11",
+      "name": {
+        "ko": "감천 어울마당",
+        "zh-Hans": "甘川共融广场",
+        "zh-Hant": "甘川共融廣場",
+        "en": "Gamcheon Eoulmadang Square"
+      },
+      "story": {
+        "ko": "마을 행사가 열리는 너른 마당입니다. 주말에는 공연이 있기도 합니다.",
+        "zh-Hans": "举办村落活动的开阔广场，周末有时会有演出。",
+        "zh-Hant": "舉辦村落活動的開闊廣場，週末有時會有表演。",
+        "en": "An open square where village events are held; performances sometimes take place on weekends."
+      },
+      "qrLocationHint": {
+        "ko": "마당 안내 게시판 왼쪽 아래에 있습니다.",
+        "zh-Hans": "在广场公告板的左下方。",
+        "zh-Hant": "在廣場公告欄的左下方。",
+        "en": "At the lower left of the square's notice board."
+      },
+      "coord": { "lat": 35.09790, "lng": 129.00900 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 45,
+        "qrPayload": "wayu:v1:gamcheon:gc-11"
+      },
+      "accessibility": { "stairs": 0, "steepGrade": false, "wheelchair": true },
+      "crowdHint": { "peak": "12:00-15:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-11.png",
+      "tags": ["square", "event", "rest"],
+      "sourceRefs": {}
+    },
+    {
+      "id": "gc-12",
+      "name": {
+        "ko": "감정초등학교 앞 정류장",
+        "zh-Hans": "甘井小学前公交站",
+        "zh-Hant": "甘井國小前公車站",
+        "en": "Gamjeong Elementary School Bus Stop"
+      },
+      "story": {
+        "ko": "마을 진입·이탈의 기준점입니다. 여기서 마을버스를 타면 지하철역과 연결됩니다.",
+        "zh-Hans": "进出村落的基准点，从这里搭乘社区巴士可换乘地铁。",
+        "zh-Hant": "進出村落的基準點，從這裡搭乘社區巴士可轉乘捷運。",
+        "en": "The gateway in and out of the village; the local bus from here connects to the subway."
+      },
+      "qrLocationHint": {
+        "ko": "정류장 표지판 기둥에 있습니다.",
+        "zh-Hans": "在公交站牌的立柱上。",
+        "zh-Hant": "在公車站牌的立柱上。",
+        "en": "On the post of the bus stop sign."
+      },
+      "coord": { "lat": 35.09850, "lng": 129.00960 },
+      "coordSource": "estimate",
+      "checkin": {
+        "gpsRadiusM": 50,
+        "qrPayload": "wayu:v1:gamcheon:gc-12"
+      },
+      "accessibility": { "stairs": 0, "steepGrade": false, "wheelchair": true },
+      "crowdHint": { "peak": "10:00-12:00", "source": "estimate" },
+      "arStampAsset": "assets/stamps/gc-12.png",
+      "tags": ["transit", "start", "end"],
+      "sourceRefs": {}
+    }
+  ],
+  "courses": [
+    {
+      "id": "gc-course-stamp-classic",
+      "name": {
+        "ko": "감천 스탬프 완주 코스",
+        "zh-Hans": "甘川集章全程路线",
+        "zh-Hant": "甘川集章全程路線",
+        "en": "Gamcheon Stamp Trail"
+      },
+      "description": {
+        "ko": "공식 스탬프 지도 동선을 따라 12곳을 모두 도는 코스입니다.",
+        "zh-Hans": "沿官方集章地图动线走遍 12 处的路线。",
+        "zh-Hant": "沿官方集章地圖動線走遍 12 處的路線。",
+        "en": "All twelve stops, following the official stamp map route."
+      },
+      "checkpointIds": [
+        "gc-01",
+        "gc-02",
+        "gc-03",
+        "gc-04",
+        "gc-05",
+        "gc-06",
+        "gc-07",
+        "gc-08",
+        "gc-09",
+        "gc-10",
+        "gc-11",
+        "gc-12"
+      ],
+      "durationMin": 90,
+      "difficulty": "hard"
+    },
+    {
+      "id": "gc-course-short",
+      "name": {
+        "ko": "감천 짧은 코스",
+        "zh-Hans": "甘川精简路线",
+        "zh-Hant": "甘川精簡路線",
+        "en": "Gamcheon Short Loop"
+      },
+      "description": {
+        "ko": "대표 6곳만 골라 한 바퀴 도는 코스입니다.",
+        "zh-Hans": "只挑选 6 处代表性地点绕行一圈。",
+        "zh-Hant": "只挑選 6 處代表性地點繞行一圈。",
+        "en": "A single loop through six signature stops."
+      },
+      "checkpointIds": ["gc-01", "gc-03", "gc-05", "gc-07", "gc-09", "gc-11"],
+      "durationMin": 60,
+      "difficulty": "normal"
+    },
+    {
+      "id": "gc-course-accessible",
+      "name": {
+        "ko": "감천 무리 없는 코스",
+        "zh-Hans": "甘川轻松路线",
+        "zh-Hant": "甘川輕鬆路線",
+        "en": "Gamcheon Gentle Route"
+      },
+      "description": {
+        "ko": "급경사와 긴 계단을 피해 능선길 위주로 걷는 코스입니다.",
+        "zh-Hans": "避开陡坡与长台阶，以山脊路为主的路线。",
+        "zh-Hant": "避開陡坡與長階梯，以稜線路為主的路線。",
+        "en": "Sticks to the ridge lanes, avoiding steep grades and long stairways."
+      },
+      "checkpointIds": ["gc-01", "gc-02", "gc-11", "gc-12"],
+      "durationMin": 40,
+      "difficulty": "easy"
+    }
+  ]
+}

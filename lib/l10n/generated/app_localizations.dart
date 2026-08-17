@@ -1,0 +1,293 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppL10n
+/// returned by `AppL10n.of(context)`.
+///
+/// Applications need to include `AppL10n.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppL10n.localizationsDelegates,
+///   supportedLocales: AppL10n.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppL10n.supportedLocales
+/// property.
+abstract class AppL10n {
+  AppL10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppL10n of(BuildContext context) {
+    return Localizations.of<AppL10n>(context, AppL10n)!;
+  }
+
+  static const LocalizationsDelegate<AppL10n> delegate = _AppL10nDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ko'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// 앱 이름. 모든 로케일에서 동일하게 유지한다.
+  ///
+  /// In ko, this message translates to:
+  /// **'WayU'**
+  String get appName;
+
+  /// 언어 선택 화면의 부제
+  ///
+  /// In ko, this message translates to:
+  /// **'부산 골목여행 스탬프'**
+  String get appTagline;
+
+  /// 첫 화면 제목. 각 로케일 자국어로 표기
+  ///
+  /// In ko, this message translates to:
+  /// **'언어를 선택하세요'**
+  String get languageSelectTitle;
+
+  /// 언어 이름은 로케일과 무관하게 항상 자국어 표기(endonym) — 번역하지 않는다.
+  ///
+  /// In ko, this message translates to:
+  /// **'한국어'**
+  String get languageNameKo;
+
+  /// No description provided for @languageNameZhHans.
+  ///
+  /// In ko, this message translates to:
+  /// **'简体中文'**
+  String get languageNameZhHans;
+
+  /// No description provided for @languageNameZhHant.
+  ///
+  /// In ko, this message translates to:
+  /// **'繁體中文'**
+  String get languageNameZhHant;
+
+  /// No description provided for @languageNameEn.
+  ///
+  /// In ko, this message translates to:
+  /// **'English'**
+  String get languageNameEn;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속'**
+  String get continueLabel;
+
+  /// 지역 목록 화면 제목
+  ///
+  /// In ko, this message translates to:
+  /// **'여행지 선택'**
+  String get regionListTitle;
+
+  /// 지역 카드의 체크포인트 수
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 체크포인트'**
+  String checkpointCount(int count);
+
+  /// No description provided for @courseCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 코스'**
+  String courseCount(int count);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In ko, this message translates to:
+  /// **'약 {minutes}분'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @coursesSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'추천 코스'**
+  String get coursesSectionTitle;
+
+  /// No description provided for @checkpointsSectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크포인트'**
+  String get checkpointsSectionTitle;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉬움'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyNormal.
+  ///
+  /// In ko, this message translates to:
+  /// **'보통'**
+  String get difficultyNormal;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In ko, this message translates to:
+  /// **'어려움'**
+  String get difficultyHard;
+
+  /// No description provided for @accessibilityStairs.
+  ///
+  /// In ko, this message translates to:
+  /// **'계단'**
+  String get accessibilityStairs;
+
+  /// No description provided for @accessibilitySteep.
+  ///
+  /// In ko, this message translates to:
+  /// **'급경사'**
+  String get accessibilitySteep;
+
+  /// No description provided for @accessibilityWheelchair.
+  ///
+  /// In ko, this message translates to:
+  /// **'휠체어 접근 가능'**
+  String get accessibilityWheelchair;
+
+  /// No description provided for @crowdPeakLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'혼잡 시간대 {peak}'**
+  String crowdPeakLabel(String peak);
+
+  /// 오프라인 동작(규칙 6)을 사용자에게 알리는 배너
+  ///
+  /// In ko, this message translates to:
+  /// **'네트워크 없이 사용할 수 있습니다'**
+  String get offlineReadyNotice;
+
+  /// 공공데이터 출처 표기. 지도 저작자표시는 M3에서 별도 추가
+  ///
+  /// In ko, this message translates to:
+  /// **'출처: 부산광역시 부산명소정보, 한국관광공사 TourAPI'**
+  String get dataAttribution;
+
+  /// coordSource=estimate 인 체크포인트에 표시
+  ///
+  /// In ko, this message translates to:
+  /// **'좌표는 현장 검증 전 추정값입니다'**
+  String get seedCoordNotice;
+}
+
+class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
+  const _AppL10nDelegate();
+
+  @override
+  Future<AppL10n> load(Locale locale) {
+    return SynchronousFuture<AppL10n>(lookupAppL10n(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ko', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppL10nDelegate old) => false;
+}
+
+AppL10n lookupAppL10n(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppL10nZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppL10nEn();
+    case 'ko':
+      return AppL10nKo();
+    case 'zh':
+      return AppL10nZh();
+  }
+
+  throw FlutterError(
+    'AppL10n.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

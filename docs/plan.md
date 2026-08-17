@@ -1,0 +1,153 @@
+# WayU 실행 계획 (Master Plan)
+
+작성 2026-08-17 · 마감 2026-09-09(D-23) · 이 문서가 세션 간 "현재 상태"의 단일 출처.
+
+## §0 현재 상태 (2026-08-17 갱신)
+
+| 항목 | 상태 |
+|---|---|
+| **M1** | ✅ **완료** — analyze 0 issues / test 93개 통과 / debug APK 성공. 상세: docs/verification.md |
+| 프로젝트 | Flutter 앱 스캐폴딩 + 4로케일 ARB + 지역 스키마 + 시드 2종(흰여울 10곳·감천 12곳) + 스모크 UI |
+| 환경 | Flutter 3.41.5 stable / Dart 3.11.3 / Android SDK 36.1.0 / git 2.55 — `flutter doctor` 이슈 없음 |
+| 확정 결정 | **D-01 = [A] 벡터 PMTiles**(flutter_map 7.0.2), D-03 = M1은 시스템 폰트(번들 여부는 M6 전 결정), org `kr.wayu` |
+| 남은 미결 | D-03 폰트 번들 최종 결정, D-02 QR 디코더 실기 확인(M4) |
+| 차단 이슈 | D-07 공고 원문 미확인(사람) — 진행은 가능하나 M6/M7 형식 유동 |
+| 다음 행동 | **M2 데이터 레이어** (§4) — data.go.kr 키 발급이 선행되면 실호출 검증까지 가능 |
+
+- Path A debug APK: **✅ 성공** (`flutter build apk --debug`, Gradle 379.5s, 경고: 일부 플러그인의 Java source/target 8 obsolete — 빌드 영향 없음). 즉 flutter_map 7.0.2 + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 조합이 Flutter 3.41.5에서 컴파일됨.
+
+## §1 불변 규칙 복창 (CLAUDE.md 9개)
+1. **ZERO-COST** — 유료 SDK/API/에셋 금지, GPL 금지, 새 의존성은 cost-audit.md 선기록.
+2. **AR 제약** — ARCore/ARKit/ar_flutter_plugin 금지. camera 프리뷰 + GPS 거리 + 방위각 오버레이 자체 구현만.
+3. **타일 정책** — OSM 공식 타일서버 사전/대량 다운로드 금지. 합법 추출본(Geofabrik/Protomaps) PMTiles/MBTiles 에셋 번들.
+4. **LLM 프라이버시** — 개인정보·정밀 위치이력 전송 금지, 익명화 조건값만.
+5. **체크인 신뢰성** — GPS 단독 판정 금지, QR 경로 항상 동급 제공.
+6. **오프라인 필수** — 비행기 모드에서 LLM 보강 제외 전 기능 동작 = P0.
+7. **Live-State-Truth** — 버전/API 실확인, 불가 시 mock + `TODO(verify)`.
+8. **Scope-Fence** — 명세 밖 기능은 backlog.md 제안만.
+9. **마일스톤 커밋 + verification.md** — 7개 필수 시나리오 자체 반박 검증.
+
+## §2 Known Unknowns 요약 (상세: docs/known-unknowns.md)
+| # | 항목 | 결과 |
+|---|---|---|
+| ① | pmtiles 계열 플러그인 | 벡터 스택(vector_map_tiles 8.0.0)이 flutter_map **7.0.2** 고정, 래스터(flutter_map_pmtiles 1.0.5)는 flutter_map **8.3.1** 가능. 둘 다 MIT/BSD, 둘 다 해소 성공 → **D-01 결정 필요** |
+| ② | hive_ce | 2.19.3 + hive_ce_flutter 2.3.4 (Apache/BSD) ✅ |
+| ③ | ChtService ID | **15101769**, `ChtService2`, `searchKeyword2` 등, 1,000/일 ✅ (+ 부산명소정보 `getAttractionZht` 발견) |
+| ④ | 무료 LLM 쿼터 | Gemini Flash-Lite 무료 ≈1,000~1,500 RPD(출처 상충), 카드 불요, 학습 활용 가능 → M5 실측 |
+| ⑤ | 시드 좌표 검증 | 부산명소정보 LAT/LNG 앵커 → TourAPI mapx/mapy → 자동 bounds/거리 테스트 → 현장 답사 승격. 시드에 `coordSource` 필드 |
+
+## §3 프롬프트(v4) 점검 결과
+| 구분 | 발견 | 조치 |
+|---|---|---|
+| ✅ 타당 | OSM 타일 정책·FMTC GPL·hive_ce 교체·ChtService 존재·나침반 이중화 — 모두 재확인됨 | 그대로 채택 |
+| ⚠️ 보완 | "flutter_map + PMTiles"를 단일 스택으로 가정했으나 **벡터/래스터에 따라 flutter_map 메이저가 갈림**(7 vs 8) | D-01로 명시, 권장 A(벡터·Protomaps 추출) |
+| ⚠️ 보완 | 부산명소정보가 5개 언어(Kr/En/Ja/Zhs/Zht) 오퍼레이션 제공 — v4는 국문만 상정 | data-mapping F1~F4를 부산명소정보 1순위로 재배치(부산 데이터 활용도↑) |
+| ⚠️ 보완 | TourAPI가 2025-05에 `*Service2`로 전환됨(오퍼레이션명 접미사 2) — v4 미반영 | data-sources/adapter에 v2 엔드포인트 사용 |
+| ⚠️ 보완 | QR(mobile_scanner)의 ML Kit 의존이 규칙 2의 취지(비GMS 단말)와 맞닿음 — v4 미언급 | D-02 기본값+대안 문서화, M4 실기 확인 |
+| ⚠️ 보완 | 폰트 번들 전략(용량 20~30MB vs 시스템 폰트) 미결 | D-03 |
+| ⛔ 위험 | **공고(9/9 마감) 원문 미확인** — 검색된 인접 대회는 이미 종료(6/25, 5/6) | 사람 체크리스트 1순위 유지. 진행은 계속하되 M6/M7 산출물 형식은 공고 확인 후 확정 |
+| ℹ️ 구조 | CLAUDE.md + 킥오프 2분할은 적절. 여기에 `docs/plan.md §0`를 세션 시작 시 읽도록 CLAUDE.md "작업 규약"에 추가함 | 완료 |
+
+## §4 마일스톤 로드맵 (D-23 기준 제안)
+| 마일스톤 | 기간(제안) | 완료 기준(요지) | 산출물 |
+|---|---|---|---|
+| M1 스캐폴딩+스키마+시드 | 8/18–8/19 | analyze/test/apk 통과, 4로케일 언어선택→지역·체크포인트 목록 표시(오프라인) | §5 |
+| M2 데이터 레이어 | 8/20–8/21 | mock-first 어댑터 4종 + `data_source.dart` 1줄 토글, 실키로 searchKeyword2·getAttractionZht 1회 실호출 로그 | data-sources.md, enrich 도구 |
+| M3 지도 | 8/22–8/23 | PMTiles 파이프라인 문서+에셋 번들, 비행기 모드 렌더, 체크포인트 마커/코스 폴리라인 | pmtiles-pipeline.md |
+| M4 체크인 | 8/24–8/27 | 라이트 AR(camera+거리+방위각) + QR, 센서 null 폴백, 권한 거부 UX, 단위테스트 | checkin_logic/bearing 테스트 |
+| M5 플래너 | 8/28–8/30 | 규칙 기반 완성 → Gemini 무료 실측 → JSON 강제·폴백 | rule_based_planner 테스트 |
+| M6 여권·인증서·공유·ARB | 8/31–9/2 | 스탬프 여권(hive_ce), 인증서 이미지, 로케일별 공유 프리셋, ARB 4종 완성 | |
+| M7 문서·피치 | 9/3–9/5 | pitch.md(A4 2장), 데모 영상 스토리보드 지원, verification 완결 | pitch.md |
+| 버퍼 | 9/6–9/8 | 공고 요건 맞춤 수정, 제출 | — |
+
+## §5 M1 상세 실행 계획 (승인 대기)
+
+### 5.1 생성 파일 목록
+```
+E:\Project_WayU\
+├─ pubspec.yaml                        # D-01 결정에 따른 deps, assets/regions, fonts(주석 TODO)
+├─ analysis_options.yaml               # flutter_lints + 추가 strict 규칙
+├─ l10n.yaml                           # arb-dir lib/l10n, output AppLocalizations
+├─ .gitignore
+├─ android/…                           # flutter create 산출(minSdk 24, 권한은 M4에서)
+├─ lib/
+│  ├─ main.dart                        # ProviderScope + WayUApp
+│  ├─ app.dart                         # MaterialApp: supportedLocales 4종, delegates, 라우팅
+│  ├─ core/locale/app_locale.dart      # enum AppLocale{ko,zhHans,zhHant,en} ↔ Locale(scriptCode) 매핑
+│  ├─ core/locale/localized_text.dart  # LocalizedText{ko,zhHans,zhHant,en} + resolve(locale) 폴백(요청→en→ko)
+│  ├─ domain/models/region.dart        # Region, RegionBounds, Checkpoint, Coord, CheckinSpec, Accessibility, CrowdHint, Course
+│  ├─ domain/models/schema_version.dart# kSchemaVersion = 2
+│  ├─ data/regions/region_validator.dart # 4키 필수/ID 유일/bounds/코스 참조/qrPayload 형식/반경 범위
+│  ├─ data/regions/region_repository.dart# rootBundle에서 assets/regions/*.json 로드+검증
+│  ├─ data/regions/region_providers.dart # Riverpod: regionsProvider, selectedLocaleProvider
+│  ├─ features/language/language_select_screen.dart
+│  ├─ features/regions/region_list_screen.dart   # 지역→체크포인트 목록(로케일 반영, 스모크 UI)
+│  └─ l10n/app_ko.arb, app_zh.arb(zh-Hans), app_zh_Hant.arb, app_en.arb  # M1은 최소 키(앱명·언어명·지역명 라벨)
+├─ assets/regions/huinnyeoul.json      # 흰여울 8~10 checkpoint + 코스 3
+├─ assets/regions/gamcheon.json        # 감천 10~12 checkpoint + 코스 3
+├─ schemas/region.schema.json          # JSON Schema(draft-07) — 문서·외부 검증용
+├─ docs/schema.md                      # schemaVersion 2 필드 정의·예시
+├─ test/core/app_locale_test.dart
+├─ test/core/localized_text_test.dart
+├─ test/domain/region_model_test.dart  # fromJson/toJson 라운드트립
+├─ test/data/region_seed_test.dart     # 두 시드 파일 실로드→validator 전항목 통과, 좌표 bounds/거리 정합
+└─ test/data/region_repository_test.dart
+```
+
+### 5.2 단계 순서 (각 단계 종료 시 `flutter analyze` 0 issues 유지)
+1. `flutter create --org kr.wayu --project-name wayu --platforms android --empty .` (기존 CLAUDE.md/docs 보존)
+2. pubspec(D-01 반영)·analysis_options·l10n.yaml·ARB 4종 최소키 → `flutter pub get` → `flutter gen-l10n` → analyze
+3. `core/locale` + 테스트 2종 → `flutter test`
+4. `domain/models` + validator + 라운드트립 테스트
+5. 시드 JSON 2종 + `schemas/region.schema.json` + `docs/schema.md` + seed 테스트 (좌표는 `coordSource: "estimate"` + `TODO(verify)`)
+6. RegionRepository + Riverpod providers + 테스트
+7. 스모크 UI(언어 선택 → 지역/체크포인트 목록) → `flutter build apk --debug` → 실기 또는 에뮬레이터 비행기 모드 확인
+8. docs/verification.md M1 절 기록, cost-audit 갱신, `git commit -m "M1: scaffold + region schema + seed json"`
+
+### 5.3 성공 기준 (전부 충족 시 M1 종료)
+- [ ] `flutter analyze` 0 issues, `flutter test` 전체 통과, `flutter build apk --debug` 성공
+- [ ] 두 시드 파일이 validator 전 규칙 통과: names/story/qrLocationHint 4키 비어있지 않음, id 유일, 좌표 bounds 내, 코스 참조 유효, `qrPayload` = `wayu:v1:<regionId>:<checkpointId>` 유일, gpsRadiusM 15~150
+- [ ] 흰여울 8~10 / 감천 10~12 체크포인트, 각 지역 코스 ≥3(essential/full/easy)
+- [ ] 언어 선택 4종(ko/zh-Hans/zh-Hant/en) → 목록 텍스트가 로케일별로 바뀜, `Locale('zh', scriptCode: 'Hant')` 정상 매핑
+- [ ] 네트워크 없이(에뮬레이터 비행기 모드) 앱 기동·목록 표시
+- [ ] verification.md M1 절: "간체·번체 렌더링(시스템 폰트)" 스크린샷 또는 실기 확인 기록, 반박 시도 1건 이상
+
+### 5.4 시드 체크포인트 후보 (전부 `TODO(verify)`; 답사·API로 승격)
+**흰여울문화마을 (regionId `huinnyeoul`, 영도구 영선동4가)** — 북→남 동선
+hy-01 흰여울문화마을 입구·안내소 / hy-02 피아노계단 / hy-03 맏머리계단·전망 포인트 / hy-04 영화 〈변호인〉 촬영지 / hy-05 흰여울점빵(마을기업) / hy-06 무지개계단 / hy-07 흰여울해안터널 / hy-08 절영해안산책로(파도 전망) / hy-09 이송도전망대 / (hy-10 남단 출구·75광장 방향, 선택)
+코스: essential(60분, 6곳) · full(90분, 전부) · easy(45분, 계단 최소 4곳)
+
+**감천문화마을 (regionId `gamcheon`, 사하구 감천동)** — 공식 스탬프 지도 동선 참조
+gc-01 안내센터(스탬프 지도) / gc-02 하늘마루 전망대 / gc-03 어린왕자와 사막여우 포토존 / gc-04 작은박물관 / gc-05 감내어울터 / gc-06 빛의 집 / gc-07 평화의 집 / gc-08 북카페·감내카페 / gc-09 별보러가는 계단(148계단) / gc-10 등대 포토존 / gc-11 감천 어울마당 / gc-12 감정초 앞 입구(버스 연결점)
+코스: stamp-classic(90분) · short(60분) · accessible(40분, 급경사·계단 회피)
+
+### 5.5 M1에서 하지 않는 것(Scope-Fence)
+지도 렌더(M3), 위치/카메라 권한(M4), 실API 호출(M2), 폰트 번들(D-03/M6), 여권 저장(M6). 단, 스키마는 이들 필드를 모두 포함해 이후 마일스톤에서 스키마 변경이 없도록 한다.
+
+## §6 승인 결과 (2026-08-17 "그대로 다 진행" 승인)
+1. **D-01 지도 스택**: ✅ [A] 벡터 확정 — flutter_map 7.0.2 + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 + pmtiles 1.3.0
+2. **시드 후보(5.4)**: ✅ 그대로 채택 — 흰여울 10곳(hy-01~10), 감천 12곳(gc-01~12)
+3. **D-03 폰트**: ✅ M1은 시스템 폰트 + `fontFamilyFallback`으로 진행, 번들 여부는 M6 전 재검토
+4. **org**: ✅ `kr.wayu` — Android applicationId/namespace는 `kr.wayu.wayu`로 생성됨
+
+### M1 실제 산출물 (5.1 계획 대비)
+계획대로 생성 + 아래가 추가됨:
+- `lib/features/regions/checkpoint_list_screen.dart` (코스·체크포인트 상세 — 스모크 UI 분리)
+- `test/support/region_fixtures.dart` (검증 테스트용 픽스처)
+- `test/data/region_validator_test.dart` (22개 — 규칙별 반박 테스트)
+- `test/features/language_flow_test.dart` (8개 — 4로케일 전환 위젯 테스트)
+- `docs/schema.md`, `schemas/region.schema.json`
+
+## §6-A 다음 승인이 필요한 지점 (M2 진행 중 결정)
+- data.go.kr 키 발급 여부에 따라 M2를 **mock만으로 완결**할지, **실호출 검증까지** 갈지 갈림 (키 없으면 mock으로 진행 후 키 확보 시 재검증)
+- 흰여울·감천이 TourAPI `searchKeyword2`에 등재되어 있지 않을 경우: 부산명소정보 단독 매핑으로 축소할지, 인근 콘텐츠로 대체할지
+
+## §7 사람이 할 일 체크리스트 (갱신)
+- [ ] **bto.or.kr 공고 원문 확인**(자격·배점·제출물·필수 데이터·마감) — 최우선. 8/17 검색으로 미확인
+- [ ] data.go.kr 활용신청: 15063481(부산명소), 15101578(Kor), 15101764(Chs), **15101769(Cht)** (+선택 15101753 Eng, 15101897 무장애)
+- [ ] Google AI Studio 계정 → M5에서 쿼터 실측
+- [ ] go-pmtiles CLI 다운로드(GitHub releases, BSD-3) → M3에서 `pmtiles extract` 1회 실행(문서화는 Claude Code)
+- [ ] Noto Sans KR/SC/TC OFL 폰트 다운로드 → `assets/fonts/` (D-03 승인 시)
+- [ ] 흰여울 8곳 현장 답사(좌표·QR 부착 후보·GPS 수신 상태), 감천은 공식 스탬프 지도 확보
+- [ ] 데모 영상 스토리보드 60~90초(언어 선택 4로케일 장면 필수)
+- [ ] 병행 출품 검토: 한국관광공사 「2026 한국관광 데이터랩 활용 경진대회」

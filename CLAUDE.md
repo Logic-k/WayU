@@ -1,0 +1,84 @@
+# WayU — 부산 골목여행 AR 스탬프 앱
+
+부산관광공사 「2026 공공데이터·AI 활용 아이디어 공모전」(1차 서류, 마감 2026-09-09) 출품 MVP.
+<!-- TODO(verify): 2026-08-17 웹 검색으로는 위 공고(9/9 마감)를 확인하지 못함. 검색된 것은
+     "2026 부산광역시 공공데이터·AI 활용 창업경진대회"(접수 4/29~6/25, 종료). bto.or.kr 원문 확인 필수 (docs/plan.md §0) -->
+심사 최대 배점(유사 대회 기준): 공공데이터 활용도 ~30% + 발전 가능성 ~20%.
+→ 모든 결정 기준: "공공데이터가 기능의 엔진임을 코드·문서로 증명".
+
+## 제품
+- 대상 지역: 흰여울문화마을(영도구)·감천문화마을(사하구), 지역 비종속 JSON으로 확장 가능
+- 타깃: 1차 중화권 FIT(간체 zh-Hans / 번체 zh-Hant — 대만·홍콩), 2차 국내 여행객
+- 핵심 플로우: 언어 선택 → 조건 입력 → 코스 생성 → 지도 → 체크포인트 체크인(라이트 AR 또는 QR) → 스탬프 여권 → 완주 인증서 공유
+
+## 불변 규칙 (위반 = 작업 중단 후 보고)
+1. ZERO-COST: 유료 SDK·API·에셋 금지. 새 의존성은 라이선스·무료조건을 docs/cost-audit.md에 기록 후 추가.
+   - GPL 계열 의존성 금지 (예: flutter_map_tile_caching — 확인됨 GPL-v3)
+2. AR 제약: ARCore/ARKit/ar_flutter_plugin 계열 금지 (중국 내수 단말 GMS 미탑재).
+   라이트 AR = camera 프리뷰 + GPS 거리 + 방위각 오버레이 자체 구현만 허용.
+3. 타일 정책: OSM 공식 타일서버에서 사전/대량 다운로드 절대 금지 (사용정책 위반, 차단 사유).
+   오프라인 지도 = 합법 추출본(Geofabrik/Protomaps)으로 생성한 PMTiles/MBTiles를 assets로 번들.
+4. LLM 프라이버시: 무료 티어 LLM에 사용자 개인정보·정밀 위치이력 전송 금지. 익명화된 조건값만 전송.
+5. 체크인 신뢰성: GPS 단독 판정 금지. 항상 QR 경로를 동급으로 제공 (골목 GPS 오차 수십~수백 m).
+6. 오프라인 필수: 비행기 모드에서 LLM 보강 제외 전 기능 동작이 P0 완료 조건.
+7. Live-State-Truth: 패키지 버전·API 응답은 실확인 후 사용. 불가 시 mock + `// TODO(verify):`.
+8. Scope-Fence: 명세 밖 기능은 구현 금지, docs/backlog.md에 제안만.
+9. 마일스톤마다 빌드 가능 상태로 커밋 + docs/verification.md에 자체 반박 검증 기록.
+   필수 시나리오: 위치권한 거부 / GPS 오차 100m+ / 완전 오프라인 / 카메라권한 거부 /
+   나침반 센서 없음(null) / 간체·번체 폰트 렌더링 / LLM 쿼터 소진 폴백.
+
+## 기술 스택 (확정 — 버전은 2026-08-17 pub.dev 실확인, docs/cost-audit.md 참조)
+- Flutter 3.41.5 / Dart 3.11.3, Android 우선 / flutter_riverpod 3.x / hive_ce 2.19.x + hive_ce_flutter 2.3.x
+  (원본 hive는 미유지보수 — 사용 금지)
+- 지도(D-01 확정 = [A] 벡터): flutter_map **7.0.2** + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 + pmtiles 1.3.0
+  - PMTiles는 에셋 → 앱 문서폴더 복사 후 로컬 파일로 연다(에셋 직접 읽기 불가). 지역 bounds가 곧 추출 bbox
+  - flutter_map 8.x로 올리지 말 것 — vector_map_tiles 안정판이 ^7.0.2에 묶여 있다 (backlog B-02)
+- 센서: geolocator 14.x + flutter_compass 0.8.1(1차) + sensors_plus 7.x magnetometer(폴백 — Android null 대비)
+- QR: mobile_scanner 7.x (bundled ML Kit — GMS 불필요 여부 M4에서 실기 검증; 대안 zxing2 순수 Dart)
+- i18n: ARB 4종(ko, zh-Hans, zh-Hant, en) + Noto Sans KR/SC/TC(OFL)
+- AI 2계층: rule_based_planner(온디바이스, 항상 동작) + llm_planner(무료 티어, 설명문만 보강,
+  JSON 강제, 실패·쿼터소진·오프라인 시 규칙 기반 결과로 완결)
+
+## 공공데이터 (docs/data-mapping.md에 기능←데이터 1:1 표 유지)
+- 부산광역시_부산명소정보 (data.go.kr/15063481) — 흰여울 포함, 부산 데이터 요건 충족
+  - 확인됨(2026-08-17): 엔드포인트 https://apis.data.go.kr/6260000/AttractionService/
+    오퍼레이션 getAttractionKr / getAttractionEn / getAttractionJa / getAttractionZhs / getAttractionZht,
+    응답에 LAT·LNG·MAIN_TITLE·ADDR1·ITEMCNTNTS·MAIN_IMG_* 포함, 개발계정 10,000/일, 이용허락 제한 없음
+- TourAPI 국문 KorService2(15101578) / 중문간체 ChsService2(15101764) / 중문번체 **ChtService2(15101769)**
+  - 확인됨(2026-08-17): 2025-05-12 공지로 *Service1 → *Service2 전환(오퍼레이션 접미사 2: searchKeyword2,
+    areaBasedList2, detailCommon2, locationBasedList2). 개발계정 1,000/일. 흰여울·감천 등재 여부는 searchKeyword2 실호출로 검증(M2)
+- 부산 빅데이터포털 유동인구 → crowdHint / 부산 관광실태조사 → 플래너 가중치 / 부산버스정보 → 코스 연결
+- 원칙: mock-first, data_source.dart 설정 한 줄로 mock↔실API 교체
+
+## 스키마 요지 (assets/regions/*.json, schemaVersion 2)
+names·story·qrLocationHint는 {ko, zh-Hans, zh-Hant, en} 4키 필수.
+checkpoint = coord + checkin{gpsRadiusM 가변, qrPayload} + accessibility{stairs, steepGrade, wheelchair}
++ crowdHint{peak, source} + arStampAsset + tags. courses = checkpointIds 순서 + durationMin + difficulty.
+번체는 간체 자형 변환 금지(어휘 상이) — 자동 생성분은 `// TODO(native-review)`.
+
+## 마일스톤
+M1 스캐폴딩+스키마+시드 JSON(흰여울 8~10, 감천 10~12: 공식 스탬프코스 동선 참조)+스키마/로케일 테스트
+M2 데이터 레이어(mock-first 어댑터: 국문·간체·번체·부산명소)+data-sources.md+cost-audit.md
+M3 지도: PMTiles 에셋 파이프라인 문서화(합법 추출→변환→번들)+오프라인 렌더 확인
+M4 체크인(라이트 AR+QR)+bearing_overlay·checkin_logic 단위테스트+센서 null 폴백
+M5 플래너 2계층(규칙 기반 완성→무료 LLM 실측 채택)+rule_based_planner 테스트
+M6 여권·완주 인증서·로케일별 공유 프리셋(ko: 인스타/카톡, zh-Hans: 위챗/샤오홍슈,
+   zh-Hant: 인스타/스레드, 개별 SNS SDK 금지 — 시스템 공유 시트+캡션 복사)+ARB 4종
+M7 docs 완성+pitch.md(문제정의→이중타깃→데이터 매핑→AI 2계층→차별화 매트릭스→확장 로드맵, A4 2장)
+
+## 프로젝트 구조 (M1 기준)
+```
+lib/core/locale/      AppLocale(4로케일 enum) · LocalizedText(4키 + 폴백)
+lib/domain/models/    Region · Checkpoint · Course · schema_version.dart(kRegionSchemaVersion=2)
+lib/data/regions/     region_validator(정합성) · region_repository(에셋 전용) · region_providers(Riverpod)
+lib/features/         language(언어 선택) · regions(지역·체크포인트 목록)
+lib/l10n/             app_ko/app_zh(간체)/app_zh_Hant/app_en .arb → generated/
+assets/regions/       huinnyeoul.json(10곳) · gamcheon.json(12곳)  ※ 스키마: docs/schema.md
+```
+- 지역 추가 = JSON 1개 + `kBundledRegionAssets` 한 줄. 코드 수정 불필요.
+- ARB 수정 후 `flutter gen-l10n` 필요. `Locale('zh', 'Hans')`는 app_zh.arb(간체)로 해석된다.
+
+## 작업 규약 (Claude Code)
+- 세션 시작 시 docs/plan.md §0 "현재 상태"와 docs/decisions.md의 미결 항목을 먼저 확인.
+- 파일 생성 직후 `flutter analyze` 통과 유지. 마일스톤 종료 시 `flutter test` 전체 통과 + docs/verification.md 갱신.
+- 커밋 메시지: `M<n>: <요약>` (예: `M1: scaffold + region schema + seed json`).

@@ -1,0 +1,59 @@
+{
+  "@@locale": "zh_Hant",
+
+  "appName": "WayU",
+  "appTagline": "釜山巷弄漫遊集章",
+  "languageSelectTitle": "請選擇語言",
+
+  "languageNameKo": "한국어",
+  "languageNameZhHans": "简体中文",
+  "languageNameZhHant": "繁體中文",
+  "languageNameEn": "English",
+
+  "continueLabel": "繼續",
+
+  "regionListTitle": "選擇目的地",
+
+  "checkpointCount": "{count} 個打卡點",
+  "@checkpointCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "courseCount": "{count} 條路線",
+  "@courseCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "durationMinutes": "約 {minutes} 分鐘",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+
+  "coursesSectionTitle": "推薦路線",
+  "checkpointsSectionTitle": "打卡點",
+
+  "difficultyEasy": "輕鬆",
+  "difficultyNormal": "適中",
+  "difficultyHard": "有挑戰",
+
+  "accessibilityStairs": "階梯",
+  "accessibilitySteep": "陡坡",
+  "accessibilityWheelchair": "無障礙通行",
+
+  "crowdPeakLabel": "尖峰時段 {peak}",
+  "@crowdPeakLabel": {
+    "placeholders": {
+      "peak": { "type": "String" }
+    }
+  },
+
+  "offlineReadyNotice": "免網路也能使用",
+  "dataAttribution": "資料來源：釜山廣域市釜山名勝資訊、韓國觀光公社 TourAPI",
+  "seedCoordNotice": "座標為實地查證前的估算值"
+}

@@ -1,0 +1,59 @@
+{
+  "@@locale": "en",
+
+  "appName": "WayU",
+  "appTagline": "Busan Alley Stamp Trail",
+  "languageSelectTitle": "Choose your language",
+
+  "languageNameKo": "한국어",
+  "languageNameZhHans": "简体中文",
+  "languageNameZhHant": "繁體中文",
+  "languageNameEn": "English",
+
+  "continueLabel": "Continue",
+
+  "regionListTitle": "Choose a destination",
+
+  "checkpointCount": "{count} checkpoints",
+  "@checkpointCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "courseCount": "{count} courses",
+  "@courseCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "durationMinutes": "About {minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+
+  "coursesSectionTitle": "Suggested courses",
+  "checkpointsSectionTitle": "Checkpoints",
+
+  "difficultyEasy": "Easy",
+  "difficultyNormal": "Moderate",
+  "difficultyHard": "Hard",
+
+  "accessibilityStairs": "Stairs",
+  "accessibilitySteep": "Steep slope",
+  "accessibilityWheelchair": "Wheelchair accessible",
+
+  "crowdPeakLabel": "Busiest around {peak}",
+  "@crowdPeakLabel": {
+    "placeholders": {
+      "peak": { "type": "String" }
+    }
+  },
+
+  "offlineReadyNotice": "Works without a network connection",
+  "dataAttribution": "Data: Busan Attractions Info (Busan Metropolitan City), KTO TourAPI",
+  "seedCoordNotice": "Coordinates are estimates pending field verification"
+}
