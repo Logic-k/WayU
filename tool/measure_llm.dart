@@ -132,6 +132,7 @@ Future<void> _burst(
 
   for (int i = 1; i <= count; i++) {
     final LlmResult result = await client.describeCourse(payload);
+    bool hitQuota = false;
     switch (result) {
       case LlmSuccess():
         ok++;
@@ -141,10 +142,16 @@ Future<void> _burst(
         stdout.write(kind == LlmFailureKind.quotaExceeded ? 'Q' : 'x');
         if (kind == LlmFailureKind.quotaExceeded) {
           print('');
-          print('→ $i번째에서 쿼터 소진: $m');
+          print('→ $i번째에서 쿼터 소진');
+          print('  $m');
           print('  경과 ${total.elapsed.inSeconds}초, 그 전까지 성공 $ok회');
-          break;
+          hitQuota = true;
         }
+    }
+    // switch 안의 break는 switch만 빠져나온다 — 루프를 끊으려면 플래그가 필요하다.
+    // (처음에 break로 썼다가 429 메시지가 반복 출력되는 버그를 겪었다)
+    if (hitQuota) {
+      break;
     }
     if (i % 50 == 0) {
       print(' ($i)');

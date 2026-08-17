@@ -326,7 +326,7 @@ M3의 지도 테스트가 **전체 스위트에서만 간헐 실패**했다. 원
 | `flutter analyze` | 0 issues |
 | `flutter test` | **288개 통과, 2회 재현** (M4 227 → +61) |
 | `flutter build apk --debug` | 성공 |
-| LLM 실측 | ⏳ **미완** — `.env`에 `GEMINI_API_KEY`가 아직 없다. 도구는 준비됨 |
+| LLM 실측 | ✅ **완료** (실제 키로 호출) — 아래 참조 |
 
 구성: 규칙 기반 24 · 서비스/프라이버시 27 · 플래너 화면 10
 
@@ -392,9 +392,45 @@ API 키는 `--dart-define`으로만 주입하며 URL 쿼리가 아니라 `x-goog
 | 완전 오프라인 | ✅ 규칙 기반은 순수 Dart, LLM 실패는 `offline`으로 흡수 |
 | 간체·번체 렌더링 | ⚠️ 문자열 일치까지 (번체 UI가 간체와 다른 어휘인지 위젯 테스트로 확인: `產生路線` vs `生成路线`) |
 
+### LLM 실측 결과 (실제 키, 2026-08-17)
+
+**문서만으로 고른 모델이 틀렸다.** `gemini-2.5-flash-lite`는 `404 ... no longer available
+to new users`. 키가 인증된 상태에서 404였으므로 키 문제가 아니라 모델 문제임이 분명했다.
+모델 목록 API로 후보를 뽑고 각각 실제 호출해 확인:
+
+| 모델 | 결과 |
+|---|---|
+| `gemini-3.5-flash-lite` | ✅ **채택** (버전 고정 — `-latest` 알리아스는 재현성이 없다) |
+| `gemini-3.1-flash-lite`, `gemini-flash-lite-latest` | ✅ 동작 |
+| `gemini-2.5-flash-lite` | ❌ 404 신규 사용자 차단 |
+| `gemini-2.5-flash`, `gemini-3.7-flash` | ⚠️ **HTTP 200인데 본문이 빈다** — 사고 토큰이 `maxOutputTokens`(300)를 다 먹고 `finishReason=MAX_TOKENS`. 우리 클라이언트는 이를 `emptyResponse`로 처리하므로 폴백은 정상 작동하지만, 짧은 문장 용도에는 lite가 맞다 |
+
+**쿼터 — API가 429 본문에 직접 알려줬다**
+```
+quotaId    : GenerateRequestsPerMinutePerProjectPerModel-FreeTier
+quotaValue : 15        → RPM 15
+retryDelay : 17s
+```
+연속 호출 실측: ~22초에 **17회 성공 후 429**(슬라이딩 윈도우라 공표값을 살짝 넘긴다).
+이 실제 429 응답을 `test/fixtures/api/gemini_error_quota_429.json`으로 저장해 파서를 테스트한다.
+
+**4로케일 품질 (각 1회, 평균 1.4초, 4/4 언어검사 통과)**
+
+| 로케일 | 결과 |
+|---|---|
+| ko | "영도 흰여울문화마을 골목을 걷는 이 코스는…" |
+| zh-Hans | `文艺气息`, `拍下美照` — 간체 어휘 |
+| zh-Hant | **`健行路線`, `無敵海景`, `愜意`** — 대만 어휘. **간체 자형 변환이 아니다** |
+| en | 자연스러운 영문 |
+
+→ 제품의 핵심 주장(간체 ≠ 번체)이 **데이터(부산명소·TourAPI)·UI(ARB)·LLM 세 층 모두에서** 성립함을 확인했다.
+
+**도구 버그 1건**: `_burst`에서 `switch` 안의 `break`가 for 루프를 빠져나가지 못해 429 메시지가
+반복 출력됐다. 플래그로 교체하고 주석에 이유를 남겼다.
+
 ### M5 미해결
-- **⏳ Gemini 실측이 안 됐다.** `.env`에 `GEMINI_API_KEY`를 넣고 `dart run tool/measure_llm.dart`를 돌려야 한다. 확인할 것: ① 4로케일 각각이 그 언어로 오는지 ② 응답 시간 ③ `--burst`로 RPM/RPD. 그때까지 docs/known-unknowns.md ④는 미확정이다.
-- 모델 선택(`gemini-2.5-flash-lite`)이 **문서 기반 추정**이다. 실측 후 확정한다.
+- **RPD는 측정하지 못했다** — RPM 15에 먼저 걸린다. 2차 출처의 1,000~1,500 주장은 여전히 미확인.
+  우리 사용 패턴(코스 생성 시 1회)에서는 RPM 15로 충분하다.
 - 플래너 결과를 저장하지 않는다 — 여권은 M6.
 - 혼잡 회피가 `crowdHint.peak`(추정값)에 의존한다. 유동인구 데이터가 붙으면 근거가 실데이터가 된다.
 

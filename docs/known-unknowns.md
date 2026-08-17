@@ -41,12 +41,45 @@
 - 개발계정 10,000/일, 이용허락 제한 없음, 최종 갱신 2025-05-26
 - 의미: **부산 자체 데이터로 4로케일 중 3개(ko/zh-Hans/zh-Hant)+en 텍스트·좌표 확보 가능** → 데이터 매핑의 1순위 엔진.
 
-### ④ 무료 LLM 후보 쿼터 (2026-08-17) — ⚠️
-- Google 공식 rate-limits 문서는 더 이상 고정 표를 싣지 않고 "AI Studio에서 실 쿼터 확인" 안내.
-- 2차 출처(2026): Gemini 2.5 Flash-Lite 무료 ≈ 15 RPM / 250K TPM / **1,000~1,500 RPD** (출처 간 상충). 카드 등록 불요.
-- 무료 티어 입출력은 Google 제품 개선에 사용될 수 있음(약관) → 규칙 4(익명화 조건값만 전송) 유지.
-- 대안 후보(무료 티어 존재, 미실측): Groq(Llama 계열), OpenRouter `:free` 모델, Cerebras.
-- → M5 착수 시 AI Studio에서 실측 후 docs/cost-audit.md에 기록. 앱은 쿼터 0이어도 규칙 기반으로 완결.
+### ④ 무료 LLM 쿼터 — ✅ **실측 확정** (2026-08-17, 실제 키로 호출)
+
+**모델 선택이 문서만으로는 틀렸다.** 처음 고른 `gemini-2.5-flash-lite`는
+`404 ... no longer available to new users`를 돌려줬다. 키로 직접 쳐서 확인한 결과:
+
+| 모델 | 결과 |
+|---|---|
+| `gemini-3.5-flash-lite` | ✅ 동작 — **채택** (버전 고정) |
+| `gemini-3.1-flash-lite` | ✅ 동작 |
+| `gemini-flash-lite-latest` | ✅ 동작 (알리아스 — 재현성 때문에 미채택) |
+| `gemini-2.5-flash-lite` | ❌ 404, 신규 사용자 차단 |
+| `gemini-2.5-flash`, `gemini-3.7-flash` | ⚠️ HTTP 200이지만 **본문이 빈다** — 사고(thinking) 토큰이 `maxOutputTokens`를 다 소모해 `finishReason=MAX_TOKENS`. 짧은 문장 용도에는 lite 계열이 맞다 |
+
+**쿼터 (API가 429 본문에 직접 알려준 값)**
+
+```
+quotaId    : GenerateRequestsPerMinutePerProjectPerModel-FreeTier
+quotaValue : 15          → RPM = 15
+retryDelay : 17s
+quotaMetric: generativelanguage.googleapis.com/generate_content_free_tier_requests
+```
+
+연속 호출 실측: **~22초에 17회 성공 후 429**. 슬라이딩 윈도우라 공표값 15를 살짝 넘겨 통과한다.
+RPD는 RPM에 먼저 걸려 측정하지 못했다 — 2차 출처들의 1,000~1,500 주장은 **여전히 미확인**이다.
+다만 우리 사용 패턴(코스 생성 시 1회)에서 RPM 15는 넉넉하다.
+
+**응답 품질 실측 (4로케일 각 1회, 평균 1.4초)**
+
+| 로케일 | 언어검사 | 비고 |
+|---|---|---|
+| ko | ✅ | "영도 흰여울문화마을 골목을 걷는 이 코스는…" |
+| zh-Hans | ✅ | `文艺气息`, `拍下美照` — 간체 어휘 |
+| zh-Hant | ✅ | **`健行路線`, `無敵海景`, `愜意`** — 대만 어휘. 간체 자형 변환이 아니다 |
+| en | ✅ | 자연스러운 영문 |
+
+→ 번체 지시가 실제로 지켜진다는 것을 확인했다. 제품의 핵심 주장(간체≠번체)이
+데이터·UI·LLM 세 층에서 모두 성립한다.
+
+**약관**: 무료 티어 입출력은 Google 제품 개선에 사용될 수 있다 → 규칙 4(익명 값만 전송) 유지.
 
 ### ⑤ 시드 좌표 검증 방법 — ✅ (방법 확정, 실행은 M1~M2)
 1. **1차 앵커**: 부산명소정보 `getAttractionKr`의 `LAT/LNG` (흰여울문화마을·감천문화마을 항목) → 각 지역 `bounds` 중심 검증

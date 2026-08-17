@@ -10,13 +10,13 @@
 | **M2** | ✅ 완료 (커밋 `8001004`) — 실API 8단계 검증 / 시드 좌표 9곳 공공데이터 승격 / API 클라이언트 |
 | **M3** | ✅ 완료 (커밋 `d75f462`) — 오프라인 지도 렌더 (PMTiles 2.0 MB 번들) |
 | **M4** | ✅ 완료 (커밋 `820d256`) — 체크인 판정·센서 폴백·권한 UX |
-| **M5** | ✅ **코드 완료** — analyze 0 issues / test **288개** 통과 / AI 2계층. **LLM 실측만 대기** |
+| **M5** | ✅ **완료** — analyze 0 issues / test **291개** 통과 / AI 2계층 + **LLM 실측 완료**(RPM 15, 4로케일 통과) |
 | 환경 | Flutter 3.41.5 stable / Dart 3.11.3 / Android SDK 36.1.0 / git 2.55 — `flutter doctor` 이슈 없음 |
-| 인증키 | `.env`의 `DATA_GO_KR_KEY` (gitignore됨). 7개 데이터셋 전부 동일 키로 동작 확인 |
+| 인증키 | `.env`의 `DATA_GO_KR_KEY`(7개 데이터셋 동작 확인) + `GEMINI_API_KEY`(RPM 15 실측). 둘 다 gitignore됨 |
 | 확정 결정 | D-01 = [A] 벡터 PMTiles(flutter_map 7.0.2) · **D-08 = 부산명소 앵커** · **D-09 = TourAPI 중문 표기** · **D-10 = sourceRefs 로케일별 맵** · org `kr.wayu` |
 | 남은 미결 | D-03 폰트 번들(M6 전), D-02 QR 디코더 실기 확인(M4) |
 | 차단 이슈 | D-07 공고 원문 미확인(사람) — 진행은 가능하나 M6/M7 형식 유동 |
-| 다음 행동 | **M5 마무리**: `.env`에 `GEMINI_API_KEY` 추가 후 `dart run tool/measure_llm.dart` → 그다음 **M6 여권·인증서·공유** |
+| 다음 행동 | **M6 여권·인증서·공유** — hive_ce 스탬프 저장, 완주 인증서, 로케일별 공유 프리셋, D-03 폰트 결정 |
 | 실기 필요 | 카메라 프리뷰 실연결·QR 확인(D-02)·GPS 오차 실측 — docs/verification.md M4 미해결 |
 
 - Path A debug APK: **✅ 성공** (`flutter build apk --debug`, Gradle 379.5s, 경고: 일부 플러그인의 Java source/target 8 obsolete — 빌드 영향 없음). 즉 flutter_map 7.0.2 + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 조합이 Flutter 3.41.5에서 컴파일됨.

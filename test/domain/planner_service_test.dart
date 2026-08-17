@@ -322,6 +322,39 @@ void main() {
       );
       expect(const DisabledLlmClient().modelId, 'disabled');
     });
+
+    test('실측으로 고른 모델이 lite 계열이다', () {
+      // 사고 토큰이 출력 예산을 먹는 비-lite 모델은 빈 응답을 낸다(실측).
+      expect(GeminiLlmClient.defaultModel, contains('flash-lite'));
+      expect(
+        GeminiLlmClient.defaultModel,
+        isNot(contains('latest')),
+        reason: '알리아스는 시간에 따라 동작이 바뀌어 재현이 안 된다',
+      );
+    });
+
+    test('429 본문에서 어떤 한도인지·언제 되는지 뽑아낸다 (실측 응답)', () {
+      final String body = File(
+        'test/fixtures/api/gemini_error_quota_429.json',
+      ).readAsStringSync();
+
+      final String described = GeminiLlmClient.describeQuotaFailure(body);
+
+      expect(described, contains('RequestsPerMinute'));
+      expect(described, contains('limit=15'), reason: '무료 티어 RPM 실측값');
+      expect(described, contains('retryAfter=17s'));
+    });
+
+    test('429 본문이 예상 형태가 아니어도 죽지 않는다', () {
+      expect(
+        GeminiLlmClient.describeQuotaFailure('not json at all'),
+        isNotEmpty,
+      );
+      expect(
+        GeminiLlmClient.describeQuotaFailure('{"error":{"code":429}}'),
+        isNotEmpty,
+      );
+    });
   });
 
   group('NarrativeLanguageCheck — 모델이 언어를 무시했는지 본다', () {

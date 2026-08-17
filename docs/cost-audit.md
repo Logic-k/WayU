@@ -68,7 +68,7 @@ TourAPI는 콘텐츠마다 `cpyrhtDivCd`를 준다. **Type3 = 제1유형 + 변�
 | data.go.kr TourAPI ChsService2 15101764 | 무료 | 개발 1,000/일 | 불요 | |
 | data.go.kr TourAPI ChtService2 15101769 | 무료 | 개발 1,000/일 | 불요 | |
 | 부산 빅데이터포털 유동인구 / 관광실태조사 / 버스정보 | 파일·API 확인 M2 | — | 불요 | TODO(verify) |
-| Gemini API 무료 티어(AI Studio) | 무료, 학습 활용 가능(약관) | Flash-Lite ≈1,000~1,500 RPD(상충, M5 실측) | 불요 | 규칙 4 준수 |
+| Gemini API 무료 티어(AI Studio) | 무료, 학습 활용 가능(약관) | **RPM 15 실측 확정** (`gemini-3.5-flash-lite`, API가 429 본문에 quotaValue=15로 명시). RPD는 RPM에 먼저 걸려 미측정 | 불요 | 규칙 4 준수. 키는 `--dart-define`만 |
 | Groq / OpenRouter free / Cerebras (대안) | 무료 티어 | 미실측 | 불요 | M5 |
 
 ## 4. 도구(개발기, 앱에 미포함)

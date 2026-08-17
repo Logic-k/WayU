@@ -20,9 +20,19 @@ class GeminiLlmClient implements LlmClient {
     this.timeout = const Duration(seconds: 12),
   }) : _httpClientFactory = httpClientFactory ?? HttpClient.new;
 
-  /// 무료 티어에서 가장 넉넉한 계열 (2026-08 기준 후보).
-  /// 실제 쿼터는 AI Studio에서 확인한다 — docs/known-unknowns.md ④
-  static const String defaultModel = 'gemini-2.5-flash-lite';
+  /// **실측으로 고른 모델** (2026-08-17).
+  ///
+  /// 처음에 문서 기반으로 `gemini-2.5-flash-lite`를 골랐는데 API가
+  /// `404 ... no longer available to new users`를 돌려줬다. 키로 실제 호출해
+  /// 확인한 결과:
+  /// - 동작: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-flash-lite-latest`
+  /// - **빈 응답**: `gemini-2.5-flash`, `gemini-3.7-flash` — 사고(thinking) 토큰이
+  ///   `maxOutputTokens`를 다 소모해 `finishReason=MAX_TOKENS`로 본문이 비어 온다.
+  ///   짧은 문장 하나를 받는 용도에는 lite 계열이 맞다.
+  ///
+  /// `-latest` 알리아스를 쓰지 않는다 — 출품물의 동작이 시간에 따라 흔들리면
+  /// 재현이 안 된다. 버전을 고정한다.
+  static const String defaultModel = 'gemini-3.5-flash-lite';
 
   final String apiKey;
   final String model;
@@ -122,9 +132,12 @@ class GeminiLlmClient implements LlmClient {
 
   LlmResult _interpret(int statusCode, String body) {
     if (statusCode == 429) {
+      // 응답 본문의 QuotaFailure/RetryInfo를 뽑아 실측 가능한 메시지로 만든다.
+      // 실측(2026-08-17): quotaId=GenerateRequestsPerMinutePerProjectPerModel-FreeTier,
+      // quotaValue=15, retryDelay=17s
       return LlmFailure(
         LlmFailureKind.quotaExceeded,
-        '쿼터 소진 (429): ${_head(body)}',
+        '쿼터 소진 (429) ${describeQuotaFailure(body)}',
       );
     }
     if (statusCode == 401 || statusCode == 403) {
@@ -213,6 +226,55 @@ class GeminiLlmClient implements LlmClient {
     }
     final String text = out.toString();
     return text.isEmpty ? null : text;
+  }
+
+  /// 429 본문에서 어떤 한도에 걸렸는지·언제 다시 되는지 뽑아낸다.
+  ///
+  /// 무료 티어는 RPM과 RPD가 따로 있고 메시지만으로는 구분되지 않는다.
+  /// `quotaId`·`quotaValue`·`retryDelay`가 그 답을 준다.
+  static String describeQuotaFailure(String body) {
+    try {
+      final Object? decoded = jsonDecode(body);
+      if (decoded is! Map<String, dynamic>) {
+        return _head(body);
+      }
+      final Object? error = decoded['error'];
+      if (error is! Map<String, dynamic>) {
+        return _head(body);
+      }
+      final Object? details = error['details'];
+      String? quotaId;
+      String? quotaValue;
+      String? retryDelay;
+      if (details is List<dynamic>) {
+        for (final Object? detail in details) {
+          if (detail is! Map<String, dynamic>) {
+            continue;
+          }
+          final String type = detail['@type']?.toString() ?? '';
+          if (type.contains('QuotaFailure')) {
+            final Object? violations = detail['violations'];
+            if (violations is List<dynamic> && violations.isNotEmpty) {
+              final Object? first = violations.first;
+              if (first is Map<String, dynamic>) {
+                quotaId = first['quotaId']?.toString();
+                quotaValue = first['quotaValue']?.toString();
+              }
+            }
+          } else if (type.contains('RetryInfo')) {
+            retryDelay = detail['retryDelay']?.toString();
+          }
+        }
+      }
+      final List<String> parts = <String>[
+        if (quotaId != null) 'quotaId=$quotaId',
+        if (quotaValue != null) 'limit=$quotaValue',
+        if (retryDelay != null) 'retryAfter=$retryDelay',
+      ];
+      return parts.isEmpty ? _head(body) : parts.join(' ');
+    } on FormatException {
+      return _head(body);
+    }
   }
 
   static String _head(String s) {
