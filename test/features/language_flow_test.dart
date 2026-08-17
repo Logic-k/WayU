@@ -69,7 +69,8 @@ void main() {
     await _settle(tester);
 
     expect(find.text('选择目的地'), findsOneWidget); // ARB: regionListTitle
-    expect(find.text('白浪文化村'), findsOneWidget); // 시드: huinnyeoul name
+    // 시드: D-09 확정 표기 (TourAPI 계열)
+    expect(find.text('白浅滩文化村'), findsOneWidget);
     expect(find.text('甘川文化村'), findsOneWidget);
     expect(find.text('10 个打卡点'), findsOneWidget); // ARB 복수형 + 시드 개수
   });
@@ -148,12 +149,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('region-huinnyeoul')));
     await _settle(tester);
 
-    final Finder tile = find.byKey(const ValueKey<String>('checkpoint-hy-07'));
+    // hy-08 = 흰여울해안터널 (TourAPI cid 2606221 좌표로 승격됨)
+    final Finder tile = find.byKey(const ValueKey<String>('checkpoint-hy-08'));
     await tester.scrollUntilVisible(tile, 200);
     await tester.tap(tile);
     await _settle(tester);
 
     expect(find.textContaining('터널 입구 왼쪽 벽'), findsOneWidget);
+    // 공식 명칭(TourAPI cid 2606221) 그대로 사용
+    expect(find.text('영도 흰여울해안터널'), findsOneWidget);
   });
 
   testWidgets('데이터가 깨지면 화면에 원인을 드러낸다', (WidgetTester tester) async {

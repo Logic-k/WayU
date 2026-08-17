@@ -243,15 +243,75 @@ void main() {
       }
     });
 
-    test('M1 시점에는 모든 좌표가 estimate이다 (현장 답사 전)', () {
+    test('공공데이터로 승격된 좌표가 지역마다 최소 3곳 있다 (M2)', () {
+      for (final Region region in all) {
+        final List<Checkpoint> verified = region.checkpoints
+            .where((Checkpoint c) => c.coordSource.isVerified)
+            .toList();
+        expect(
+          verified.length,
+          greaterThanOrEqualTo(3),
+          reason:
+              '${region.id}: 공식 좌표가 ${verified.length}곳뿐입니다 '
+              '(${verified.map((Checkpoint c) => c.id).join(", ")})',
+        );
+      }
+    });
+
+    test('승격된 좌표는 출처가 부산명소 또는 TourAPI다 (survey는 현장 답사 후)', () {
       for (final Region region in all) {
         for (final Checkpoint c in region.checkpoints) {
+          if (!c.coordSource.isVerified) {
+            continue;
+          }
           expect(
             c.coordSource,
-            CoordSource.estimate,
-            reason: '${region.id}/${c.id} 의 좌표 출처가 바뀌었다면 이 테스트를 갱신하세요',
+            anyOf(
+              CoordSource.busanAttractionApi,
+              CoordSource.tourApi,
+              CoordSource.survey,
+            ),
+            reason: '${region.id}/${c.id}',
           );
         }
+      }
+    });
+
+    test('공식 좌표에는 출처 참조(sourceRefs)가 반드시 붙어 있다', () {
+      for (final Region region in all) {
+        for (final Checkpoint c in region.checkpoints) {
+          if (c.coordSource == CoordSource.busanAttractionApi) {
+            expect(
+              c.sourceRefs.busanAttractionUcSeq,
+              isNotNull,
+              reason: '${region.id}/${c.id}: 부산명소 좌표인데 UC_SEQ가 없습니다',
+            );
+          }
+          if (c.coordSource == CoordSource.tourApi) {
+            expect(
+              c.sourceRefs.tourApiContentIds,
+              isNotEmpty,
+              reason: '${region.id}/${c.id}: TourAPI 좌표인데 contentId가 없습니다',
+            );
+          }
+        }
+      }
+    });
+
+    test('부산명소정보 마을 대표점이 bounds 안에 있다 (D-08 앵커)', () {
+      // 실측(2026-08-17) getAttractionKr: 흰여울 UC_SEQ 255, 감천 UC_SEQ 365
+      final Map<String, LatLng> anchors = <String, LatLng>{
+        'huinnyeoul': LatLng(35.07885, 129.04402),
+        'gamcheon': LatLng(35.095787, 129.00926),
+      };
+      for (final Region region in all) {
+        final LatLng? anchor = anchors[region.id];
+        expect(anchor, isNotNull, reason: '${region.id} 앵커 미정의');
+        expect(
+          region.bounds.contains(anchor!),
+          isTrue,
+          reason: '${region.id}: 부산명소 대표점이 bounds 밖입니다',
+        );
       }
     });
   });
@@ -292,6 +352,114 @@ void main() {
           reason: '${region.id}: 번체 서비스 매핑',
         );
       }
+    });
+
+    test('관광실태조사를 출처로 선언한다 (F5 플래너 가중치 근거)', () {
+      for (final Region region in all) {
+        expect(region.dataSources, contains('busan-tourstat:15056572'));
+      }
+    });
+
+    test('TourAPI contentId는 로케일별로 서로 다르다 (D-10 근거)', () {
+      // 실측: 흰여울문화마을 = Kor 2684712 / Chs 2949382 / Cht 2762965
+      final Checkpoint hy05 = huinnyeoul.checkpointById('hy-05')!;
+      final Map<AppLocale, String> ids = hy05.sourceRefs.tourApiContentIds;
+      expect(ids[AppLocale.ko], '2684712');
+      expect(ids[AppLocale.zhHans], '2949382');
+      expect(ids[AppLocale.zhHant], '2762965');
+      expect(
+        ids.values.toSet().length,
+        ids.length,
+        reason: '로케일별 contentId가 같다면 단일 필드로 되돌려야 합니다',
+      );
+    });
+
+    test('sourceRefs가 JSON 라운드트립에서 보존된다', () {
+      for (final Region region in all) {
+        for (final Checkpoint c in region.checkpoints) {
+          final SourceRefs restored = SourceRefs.fromJson(
+            c.sourceRefs.toJson(),
+          );
+          expect(restored, c.sourceRefs, reason: '${region.id}/${c.id}');
+        }
+      }
+    });
+  });
+
+  group('저작권 제약 (cpyrhtDivCd)', () {
+    test('감천 안내센터는 Type3 — 원문 요약이 금지된다', () {
+      final Checkpoint gc01 = gamcheon.checkpointById('gc-01')!;
+      for (final AppLocale locale in <AppLocale>[
+        AppLocale.ko,
+        AppLocale.zhHans,
+        AppLocale.zhHant,
+      ]) {
+        expect(
+          gc01.sourceRefs.allowsSummaryFor(locale),
+          isFalse,
+          reason: 'gc-01 ${locale.jsonKey}: Type3인데 요약을 허용하고 있습니다',
+        );
+      }
+      expect(gc01.sourceRefs.hasRestrictedContent, isTrue);
+    });
+
+    test('흰여울 안내소는 Type1 — 국문·간체 요약이 허용된다', () {
+      final Checkpoint hy05 = huinnyeoul.checkpointById('hy-05')!;
+      expect(hy05.sourceRefs.allowsSummaryFor(AppLocale.ko), isTrue);
+      expect(hy05.sourceRefs.allowsSummaryFor(AppLocale.zhHans), isTrue);
+      // 번체는 API가 저작권 값을 주지 않았다 → 보수적으로 금지
+      expect(hy05.sourceRefs.allowsSummaryFor(AppLocale.zhHant), isFalse);
+    });
+
+    test('저작권 정보가 없는 체크포인트는 요약을 허용하지 않는다', () {
+      for (final Region region in all) {
+        for (final Checkpoint c in region.checkpoints) {
+          if (c.sourceRefs.copyrightByLocale.isEmpty) {
+            for (final AppLocale locale in AppLocale.ordered) {
+              expect(
+                c.sourceRefs.allowsSummaryFor(locale),
+                isFalse,
+                reason: '${region.id}/${c.id}: 모르는 저작권을 허용으로 취급했습니다',
+              );
+            }
+          }
+        }
+      }
+    });
+  });
+
+  group('D-09 중문 표기 (TourAPI 계열 확정)', () {
+    test('흰여울은 간체 白浅滩 / 번체 白淺灘 을 쓴다', () {
+      expect(huinnyeoul.name.rawFor(AppLocale.zhHans), '白浅滩文化村');
+      expect(huinnyeoul.name.rawFor(AppLocale.zhHant), '白淺灘文化村');
+    });
+
+    test('부산명소정보의 이례적 표기 白川 은 쓰지 않는다', () {
+      for (final Region region in all) {
+        for (final Checkpoint c in region.checkpoints) {
+          for (final LocalizedText t in <LocalizedText>[
+            c.name,
+            c.story,
+            c.qrLocationHint,
+          ]) {
+            for (final AppLocale locale in <AppLocale>[
+              AppLocale.zhHans,
+              AppLocale.zhHant,
+            ]) {
+              expect(
+                t.rawFor(locale).contains('白川'),
+                isFalse,
+                reason: '${region.id}/${c.id} ${locale.jsonKey}: D-09 위반',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('감천은 두 기관이 일치하는 甘川文化村 을 쓴다', () {
+      expect(gamcheon.name.rawFor(AppLocale.zhHans), '甘川文化村');
+      expect(gamcheon.name.rawFor(AppLocale.zhHant), '甘川文化村');
     });
   });
 

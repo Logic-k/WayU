@@ -1,4 +1,5 @@
 import 'package:latlong2/latlong.dart';
+import 'package:wayu/core/locale/app_locale.dart';
 import 'package:wayu/core/locale/localized_text.dart';
 import 'package:wayu/domain/models/schema_version.dart';
 
@@ -217,48 +218,166 @@ class CrowdHint {
   int get hashCode => Object.hash(peak, source);
 }
 
-/// 외부 공공데이터 원본 참조. M2의 시드 보강 도구가 사용한다.
-class SourceRefs {
-  const SourceRefs({this.busanAttractionUcSeq, this.tourApiContentId});
+/// TourAPI 콘텐츠의 저작권 유형.
+///
+/// 실측(2026-08-17): 흰여울=Type1, 감천=Type3.
+/// **Type3은 "제1유형 + 변경금지"** — overview를 요약·재편집할 수 없다.
+/// 시드 보강 도구는 이 값을 보고 자동 요약을 건너뛴다.
+enum CopyrightType {
+  /// 출처표시 (변경 허용)
+  type1,
 
-  /// 부산명소정보(15063481)의 UC_SEQ
+  /// 제1유형 + 변경금지
+  type3;
+
+  String get jsonKey => switch (this) {
+    CopyrightType.type1 => 'Type1',
+    CopyrightType.type3 => 'Type3',
+  };
+
+  /// 요약·재편집이 허용되는가.
+  bool get allowsModification => this == CopyrightType.type1;
+
+  static CopyrightType? fromJson(Object? value) {
+    for (final CopyrightType type in CopyrightType.values) {
+      if (type.jsonKey == value) {
+        return type;
+      }
+    }
+    return null;
+  }
+}
+
+/// 외부 공공데이터 원본 참조. 시드 보강 도구(M2)가 사용한다.
+///
+/// TourAPI의 contentId는 **로케일마다 다르다** — 실측: 흰여울문화마을이
+/// KorService2 2684712 / ChsService2 2949382 / ChtService2 2762965.
+/// 그래서 단일 문자열이 아니라 로케일별 맵으로 저장한다. (docs/decisions.md D-10)
+class SourceRefs {
+  const SourceRefs({
+    this.busanAttractionUcSeq,
+    this.tourApiContentIds = const <AppLocale, String>{},
+    this.copyrightByLocale = const <AppLocale, CopyrightType>{},
+  });
+
+  /// 부산명소정보(15063481)의 UC_SEQ. 로케일 무관하게 하나다.
   final String? busanAttractionUcSeq;
 
-  /// TourAPI(KorService2/ChsService2/ChtService2 공통)의 contentId
-  final String? tourApiContentId;
+  /// 로케일 → TourAPI contentId
+  final Map<AppLocale, String> tourApiContentIds;
+
+  /// 로케일 → 저작권 유형. 값이 없으면 API가 저작권을 주지 않은 콘텐츠.
+  final Map<AppLocale, CopyrightType> copyrightByLocale;
 
   bool get isEmpty =>
       (busanAttractionUcSeq == null || busanAttractionUcSeq!.isEmpty) &&
-      (tourApiContentId == null || tourApiContentId!.isEmpty);
+      tourApiContentIds.isEmpty;
+
+  String? tourApiContentIdFor(AppLocale locale) => tourApiContentIds[locale];
+
+  /// 해당 로케일의 원문을 요약해도 되는가.
+  ///
+  /// 저작권 정보가 없으면 **보수적으로 false** — 모르면 손대지 않는다.
+  bool allowsSummaryFor(AppLocale locale) =>
+      copyrightByLocale[locale]?.allowsModification ?? false;
+
+  /// 어느 로케일이든 변경금지가 걸려 있으면 true.
+  bool get hasRestrictedContent => copyrightByLocale.values.any(
+    (CopyrightType t) => !t.allowsModification,
+  );
 
   static SourceRefs fromJson(Map<String, dynamic>? json) {
     if (json == null) {
       return const SourceRefs();
     }
     final Object? ucSeq = json['busanAttractionUcSeq'];
-    final Object? contentId = json['tourApiContentId'];
     return SourceRefs(
       busanAttractionUcSeq: ucSeq is String && ucSeq.isNotEmpty ? ucSeq : null,
-      tourApiContentId: contentId is String && contentId.isNotEmpty
-          ? contentId
-          : null,
+      tourApiContentIds: _readContentIds(json['tourApiContentId']),
+      copyrightByLocale: _readCopyright(json['cpyrhtDivCd']),
     );
+  }
+
+  /// 구 형식(단일 문자열)도 받아들인다 — schemaVersion 2를 유지하기 위한 하위 호환.
+  /// 문자열 하나만 온 경우 국문 id로 간주한다.
+  static Map<AppLocale, String> _readContentIds(Object? value) {
+    if (value is String && value.isNotEmpty) {
+      return <AppLocale, String>{AppLocale.ko: value};
+    }
+    if (value is! Map<String, dynamic>) {
+      return const <AppLocale, String>{};
+    }
+    final Map<AppLocale, String> out = <AppLocale, String>{};
+    value.forEach((String key, dynamic raw) {
+      final AppLocale? locale = AppLocale.fromJsonKey(key);
+      if (locale != null && raw is String && raw.isNotEmpty) {
+        out[locale] = raw;
+      }
+    });
+    return out;
+  }
+
+  static Map<AppLocale, CopyrightType> _readCopyright(Object? value) {
+    if (value is! Map<String, dynamic>) {
+      return const <AppLocale, CopyrightType>{};
+    }
+    final Map<AppLocale, CopyrightType> out = <AppLocale, CopyrightType>{};
+    value.forEach((String key, dynamic raw) {
+      final AppLocale? locale = AppLocale.fromJsonKey(key);
+      final CopyrightType? type = CopyrightType.fromJson(raw);
+      if (locale != null && type != null) {
+        out[locale] = type;
+      }
+    });
+    return out;
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     if (busanAttractionUcSeq != null)
       'busanAttractionUcSeq': busanAttractionUcSeq,
-    if (tourApiContentId != null) 'tourApiContentId': tourApiContentId,
+    if (tourApiContentIds.isNotEmpty)
+      'tourApiContentId': <String, dynamic>{
+        for (final AppLocale locale in AppLocale.ordered)
+          if (tourApiContentIds.containsKey(locale))
+            locale.jsonKey: tourApiContentIds[locale],
+      },
+    if (copyrightByLocale.isNotEmpty)
+      'cpyrhtDivCd': <String, dynamic>{
+        for (final AppLocale locale in AppLocale.ordered)
+          if (copyrightByLocale.containsKey(locale))
+            locale.jsonKey: copyrightByLocale[locale]!.jsonKey,
+      },
   };
 
   @override
   bool operator ==(Object other) =>
       other is SourceRefs &&
       other.busanAttractionUcSeq == busanAttractionUcSeq &&
-      other.tourApiContentId == tourApiContentId;
+      _mapEquals<String>(other.tourApiContentIds, tourApiContentIds) &&
+      _mapEquals<CopyrightType>(other.copyrightByLocale, copyrightByLocale);
 
   @override
-  int get hashCode => Object.hash(busanAttractionUcSeq, tourApiContentId);
+  int get hashCode => Object.hash(
+    busanAttractionUcSeq,
+    Object.hashAll(
+      AppLocale.ordered.map((AppLocale l) => tourApiContentIds[l]),
+    ),
+    Object.hashAll(
+      AppLocale.ordered.map((AppLocale l) => copyrightByLocale[l]),
+    ),
+  );
+}
+
+bool _mapEquals<V>(Map<AppLocale, V> a, Map<AppLocale, V> b) {
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final MapEntry<AppLocale, V> entry in a.entries) {
+    if (b[entry.key] != entry.value) {
+      return false;
+    }
+  }
+  return true;
 }
 
 class Checkpoint {

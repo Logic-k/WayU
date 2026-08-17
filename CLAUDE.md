@@ -66,17 +66,32 @@ M6 여권·완주 인증서·로케일별 공유 프리셋(ko: 인스타/카톡,
    zh-Hant: 인스타/스레드, 개별 SNS SDK 금지 — 시스템 공유 시트+캡션 복사)+ARB 4종
 M7 docs 완성+pitch.md(문제정의→이중타깃→데이터 매핑→AI 2계층→차별화 매트릭스→확장 로드맵, A4 2장)
 
-## 프로젝트 구조 (M1 기준)
+## 프로젝트 구조 (M2 기준)
 ```
-lib/core/locale/      AppLocale(4로케일 enum) · LocalizedText(4키 + 폴백)
-lib/domain/models/    Region · Checkpoint · Course · schema_version.dart(kRegionSchemaVersion=2)
+lib/core/locale/      app_locale.dart(순수 Dart — Flutter 금지) · app_locale_flutter.dart(Locale 변환)
+                      localized_text.dart(4키 + 폴백)
+lib/domain/models/    Region · Checkpoint · Course · SourceRefs · CopyrightType · schema_version.dart(=2)
 lib/data/regions/     region_validator(정합성) · region_repository(에셋 전용) · region_providers(Riverpod)
+lib/data/api/         data_source_config(mock↔live 한 줄) · busan_api_client(6260000)
+                      tour_api_client(B551011) · response_envelope(봉투 3종) · api_exception · json_transport
 lib/features/         language(언어 선택) · regions(지역·체크포인트 목록)
 lib/l10n/             app_ko/app_zh(간체)/app_zh_Hant/app_en .arb → generated/
 assets/regions/       huinnyeoul.json(10곳) · gamcheon.json(12곳)  ※ 스키마: docs/schema.md
+test/fixtures/api/    실제 API 응답 픽스처(번들 안 됨) — API 테스트는 전부 이걸로 돈다
+tool/enrich_seed.dart 시드 보강 진단 (dart run, --live로 실호출)
 ```
 - 지역 추가 = JSON 1개 + `kBundledRegionAssets` 한 줄. 코드 수정 불필요.
 - ARB 수정 후 `flutter gen-l10n` 필요. `Locale('zh', 'Hans')`는 app_zh.arb(간체)로 해석된다.
+- **`lib/core/locale/app_locale.dart`와 도메인·데이터 레이어에 Flutter 임포트를 넣지 말 것** — `tool/` CLI가 `dart run`으로 돌지 않게 된다.
+- **한글이 든 파일은 PowerShell 텍스트 치환 금지** (인코딩 손상). Edit/Write 도구만 사용.
+
+## 실API 사용 규칙 (M2 실측 반영 — docs/data-sources.md 필독)
+- 부산 계열(`6260000`)과 TourAPI(`B551011`)는 **별도 클라이언트**다. `resultType=json` vs `_type=json`,
+  정상코드 `00` vs `0000`, 응답 봉투 3종이 다르다. 합치면 조용히 깨진다.
+- TourAPI는 `MobileOS`·`MobileApp` 필수. 지역 필터는 `lDongRegnCd=26`(부산) — `areaCode`는 v4.4에서 삭제됨.
+- `getAttractionZhs`는 `UC_SEQ`를 **무시**한다 → 목록 받아 클라이언트에서 필터링(구현됨).
+- 오류는 `{"OpenAPI_ServiceResponse":{"cmmMsgHeader":...}}` JSON 또는 XML로 온다. 둘 다 처리(구현됨).
+- **`cpyrhtDivCd=Type3`은 변경금지** — overview 요약 금지. 값이 없으면 보수적으로 금지. docs/cost-audit.md §1-b
 
 ## 작업 규약 (Claude Code)
 - 세션 시작 시 docs/plan.md §0 "현재 상태"와 docs/decisions.md의 미결 항목을 먼저 확인.

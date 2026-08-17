@@ -6,13 +6,14 @@
 
 | 항목 | 상태 |
 |---|---|
-| **M1** | ✅ **완료** — analyze 0 issues / test 93개 통과 / debug APK 성공. 상세: docs/verification.md |
-| 프로젝트 | Flutter 앱 스캐폴딩 + 4로케일 ARB + 지역 스키마 + 시드 2종(흰여울 10곳·감천 12곳) + 스모크 UI |
+| **M1** | ✅ 완료 (커밋 `49a0ccb`) — 스캐폴딩 + 4로케일 ARB + 지역 스키마 + 시드 + 스모크 UI |
+| **M2** | ✅ **완료** — analyze 0 issues / test **141개** 통과 / 실API 8단계 검증 / 시드 좌표 9곳 공공데이터 승격 |
 | 환경 | Flutter 3.41.5 stable / Dart 3.11.3 / Android SDK 36.1.0 / git 2.55 — `flutter doctor` 이슈 없음 |
-| 확정 결정 | **D-01 = [A] 벡터 PMTiles**(flutter_map 7.0.2), D-03 = M1은 시스템 폰트(번들 여부는 M6 전 결정), org `kr.wayu` |
-| 남은 미결 | D-03 폰트 번들 최종 결정, D-02 QR 디코더 실기 확인(M4) |
+| 인증키 | `.env`의 `DATA_GO_KR_KEY` (gitignore됨). 7개 데이터셋 전부 동일 키로 동작 확인 |
+| 확정 결정 | D-01 = [A] 벡터 PMTiles(flutter_map 7.0.2) · **D-08 = 부산명소 앵커** · **D-09 = TourAPI 중문 표기** · **D-10 = sourceRefs 로케일별 맵** · org `kr.wayu` |
+| 남은 미결 | D-03 폰트 번들(M6 전), D-02 QR 디코더 실기 확인(M4) |
 | 차단 이슈 | D-07 공고 원문 미확인(사람) — 진행은 가능하나 M6/M7 형식 유동 |
-| 다음 행동 | **M2 데이터 레이어** (§4) — data.go.kr 키 발급이 선행되면 실호출 검증까지 가능 |
+| 다음 행동 | **M3 지도** — PMTiles 파이프라인 문서화 + 에셋 번들 + 오프라인 렌더. 사람 선행: go-pmtiles CLI 다운로드 |
 
 - Path A debug APK: **✅ 성공** (`flutter build apk --debug`, Gradle 379.5s, 경고: 일부 플러그인의 Java source/target 8 obsolete — 빌드 영향 없음). 즉 flutter_map 7.0.2 + vector_map_tiles 8.0.0 + vector_map_tiles_pmtiles 1.5.0 조합이 Flutter 3.41.5에서 컴파일됨.
 

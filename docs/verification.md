@@ -165,4 +165,31 @@ Git-Bash(MSYS)의 `curl --data-urlencode`가 한글을 **CP949**로 인코딩한
 
 → docs/decisions.md **D-08**로 올림.
 
+### M2 구현 검증 (데이터 레이어)
+
+| 항목 | 결과 |
+|---|---|
+| `flutter analyze` | 0 issues |
+| `flutter test` | **141개 통과** (M1 105 → M2 +36: API 클라이언트 31, 시드 확장 5) |
+| `dart run tool/enrich_seed.dart` | mock/live 양쪽 동작 확인 |
+
+**API 테스트는 전부 실제 응답 픽스처로 돌린다** (`test/fixtures/api/`, 14개 파일 51KB, 2026-08-17 실호출 수집). 손으로 쓴 가짜 JSON이 아니라 실제 응답이라 봉투·필드·오류 형태의 차이가 테스트에 그대로 반영된다. 픽스처는 pubspec 에셋에 없어 APK에 번들되지 않는다.
+
+**반박 시도**
+1. **"오퍼레이션 키를 잘못 줘도 파싱이 통과하지 않는가?"** → `getAttractionKr` 응답에 `operationKey: 'getAttractionZht'`를 주면 `malformedResponse`로 실패하고 메시지에 기대 키를 담는지 확인.
+2. **"간체 UC_SEQ 버그를 정말 우회하는가?"** → 실제 버그 응답 픽스처로 테스트. URL에 `UC_SEQ`를 싣지 않고 `numOfRows=300`을 요청하는지, 목록에 없으면 서버 응답을 흘려보내지 않고 `noData`로 막는지 확인.
+3. **"한글 키워드가 UTF-8로 나가는가?"** → 전송 URL에 `%EC%8B%9C%EC%9E%A5`가 있고 `%BD%C3%C0%E5`(CP949)가 없음을 단정. 개발 셸에서 겪은 사고가 앱 코드에서 재발하지 않음을 고정.
+4. **"저작권을 모를 때 요약을 허용해버리지 않는가?"** → `cpyrhtDivCd`가 없는 콘텐츠(흰여울 번체)에 대해 `allowsSummary == false`를 단정. 시드 전체에 대해서도 "저작권 정보 없음 → 요약 금지"를 검사.
+5. **"인증키가 오류 메시지로 새지 않는가?"** → `FixtureTransport`의 실패 메시지에 `serviceKey` 값이 포함되지 않음을 단정.
+6. **"두 마을 통계가 실제로 다른가(플래너 근거)?"** → 흰여울 최다 연령 `agetwenties`·최대 소비 `entertainment` vs 감천 `ageforties`·`distribution`을 단정. 같아지면 지역별 가중치의 근거가 사라지므로 테스트가 깨진다.
+
+**구조 개선(부수 효과)**: `tool/enrich_seed.dart`를 `dart run`으로 돌리려다 `AppLocale`이 `package:flutter/widgets.dart`에 의존해 컴파일이 안 되는 것을 발견 → `app_locale.dart`(순수 Dart)와 `app_locale_flutter.dart`(Locale 변환 확장)로 분리. 도메인·데이터 레이어가 Flutter에 의존하지 않게 됐다.
+
+**작업 중 사고 1건(기록)**: PowerShell `Set-Content -Encoding utf8`으로 한글 테스트 파일을 치환하다 인코딩이 깨져 파일이 손상됐다. 복구 후 규칙 추가 — **한글이 든 파일은 PowerShell 텍스트 치환을 쓰지 않고 Edit/Write 도구만 사용한다.**
+
+### M2 미해결
+- `crowdHint.source`는 여전히 전부 `estimate`. 관광실태조사는 **연간 방문객·연령·소비**만 주고 **시간대별 혼잡도가 없다**. 유동인구 데이터(부산 빅데이터포털, 별도 사이트)가 필요하다.
+- 추정 좌표 13곳은 공공데이터에 개별 레코드가 없어 현장 답사만이 승격 경로.
+- 시드의 중문은 여전히 원어민 미검토.
+
 ## M3 — (착수 시 기록)

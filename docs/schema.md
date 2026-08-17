@@ -42,7 +42,21 @@
 | `crowdHint` | `{peak, source}` | `peak`는 `HH:MM-HH:MM`. `source`가 공공데이터가 아니면 경고 |
 | `arStampAsset` | string | 스탬프 이미지 경로. **파일 자체는 M6에서 생성**(현재는 경로 예약만) |
 | `tags` | string[] | 플래너 가중치용 |
-| `sourceRefs` | object? | `busanAttractionUcSeq`(15063481의 UC_SEQ), `tourApiContentId` — M2 보강 도구가 사용 |
+| `sourceRefs` | object? | 아래 참조 |
+
+### sourceRefs (M2에서 확장 — docs/decisions.md D-10)
+
+```json
+"sourceRefs": {
+  "busanAttractionUcSeq": "255",
+  "tourApiContentId": { "ko": "2684712", "zh-Hans": "2949382", "zh-Hant": "2762965" },
+  "cpyrhtDivCd": { "ko": "Type1", "zh-Hans": "Type1" }
+}
+```
+
+- `busanAttractionUcSeq` — 부산명소정보(15063481)의 `UC_SEQ`. 로케일 무관하게 하나다.
+- `tourApiContentId` — **로케일별 맵.** TourAPI의 `contentid`는 서비스마다 다르다(실측: 흰여울문화마을이 KorService2 `2684712`, ChsService2 `2949382`, ChtService2 `2762965`). 하위 호환으로 문자열 하나가 오면 국문 id로 읽는다.
+- `cpyrhtDivCd` — 로케일별 저작권 유형. `Type1`(변경 허용) / `Type3`(**변경금지**). **값이 없으면 요약 금지로 취급**한다. docs/cost-audit.md §1-b 참조.
 
 ## Course
 
@@ -61,13 +75,33 @@
 - QR 페이로드의 형식·전역 유일성 — 지역 파일을 복사해 만들 때 가장 흔한 실수
 - 지역 id 중복
 
-## 현재 시드 현황 (2026-08-17, M1)
+## 현재 시드 현황 (2026-08-17, M2 실API 반영 후)
 
-| 지역 | 체크포인트 | 코스 | 좌표 상태 |
-|---|---|---|---|
-| `huinnyeoul` 흰여울문화마을 (영도구) | 10 | 3 (hard 90분 / normal 60분 / easy 45분) | 전부 `estimate` — 현장 답사 대기 |
-| `gamcheon` 감천문화마을 (사하구) | 12 | 3 (hard 90분 / normal 60분 / easy 40분) | 전부 `estimate` — 공식 스탬프 지도 대조 대기 |
+| 지역 | 체크포인트 | 코스 | 공식 좌표 | 추정 좌표 |
+|---|---|---|---|---|
+| `huinnyeoul` 흰여울문화마을 (영도구) | 10 | 3 (hard 90분 / normal 60분 / easy 45분) | **5곳** | 5곳 |
+| `gamcheon` 감천문화마을 (사하구) | 12 | 3 (hard 90분 / normal 60분 / easy 40분) | **4곳** | 8곳 |
 
-코스 실측 거리(테스트 출력): 흰여울 full 893m / essential 776m / easy 889m, 감천 classic 903m / short 599m / accessible 242m.
+### 공공데이터로 승격된 좌표
 
-**승격 절차**: 부산명소정보 `getAttractionKr`의 LAT/LNG → TourAPI `searchKeyword2`의 mapx/mapy → 현장 답사 순으로 덮어쓰고 `coordSource`를 올린다. 승격 후에는 `test/data/region_seed_test.dart`의 "M1 시점에는 모든 좌표가 estimate이다" 테스트를 갱신할 것.
+| 체크포인트 | 좌표 | 출처 |
+|---|---|---|
+| hy-01 절영해안산책로 북측 입구 | 35.08125, 129.04119 | TourAPI `252561` |
+| hy-05 흰여울문화마을 안내소·〈변호인〉 담벼락 | 35.07885, 129.04402 | 부산명소 `UC_SEQ 255` |
+| hy-06 씨씨윗북 북스토어 | 35.07905, 129.04463 | 부산명소 `UC_SEQ 2140` |
+| hy-08 영도 흰여울해안터널 | 35.07796, 129.04532 | TourAPI `2606221` |
+| hy-10 흰여울길 남단 출구 | 35.07728, 129.04637 | TourAPI `2684712` (마을 남단 대표점) |
+| gc-01 감천문화마을 안내센터 | 35.09746, 129.01060 | TourAPI `1997221` (감내2로 203) |
+| gc-04 리틀 프린스 하우스 | 35.09775, 129.00851 | 부산명소 `UC_SEQ 2678` |
+| gc-09 감천문화마을 어린왕자 전시관 | 35.09626, 129.00943 | TourAPI `4039289` (감내1로 200) |
+| gc-12 감천문화마을기념품숍 | 35.09759, 129.01057 | TourAPI `3110783` (감내2로 201) |
+
+코스 실측 거리(테스트 출력): 흰여울 full 691m / essential 689m / easy 315m, 감천 classic 627m / short 584m / accessible 219m.
+
+**bounds 앵커 (D-08)**: 부산명소정보의 마을 대표점을 bounds가 반드시 포함하도록 유지한다 — 흰여울 `35.07885, 129.04402`, 감천 `35.095787, 129.00926`. TourAPI 대표점은 약 250 m 떨어져 있으며(두 기관이 다른 지점을 대표점으로 잡음) 개별 체크포인트 좌표로만 쓴다.
+
+**중문 표기 (D-09)**: 흰여울은 간체 `白浅滩` / 번체 `白淺灘` (TourAPI 계열). 부산명소정보의 간체 `白川`은 쓰지 않는다 — 간체·번체가 서로 대응하지 않기 때문. 감천은 두 기관 모두 `甘川文化村`으로 일치.
+
+**남은 승격 대상**: 추정 좌표 13곳(계단·전망·집 등 개별 골목 지점). 이 지점들은 공공데이터에 개별 레코드가 없어 **현장 답사만이 승격 경로**다. 진단은 `dart run tool/enrich_seed.dart --live`.
+
+**미번역 데이터 (실측)**: 씨씨윗북 북스토어(UC_SEQ 2140)는 부산명소정보의 중문·영문 응답에서도 한국어("씨씨윗북 북스토어")로 온다. 시드의 중문·영문 명칭은 **자체 작성분**이며 원어민 검토 대상이다.

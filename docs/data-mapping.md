@@ -37,8 +37,18 @@
 - 앱 하단에 `dataAttribution` 문자열(4로케일)로 출처를 항상 노출한다.
 - **M2의 첫 작업**: 키 발급 후 `getAttractionKr/Zhs/Zht` + `searchKeyword2`를 실호출해 위 표의 상태를 🟡 → 🟢으로 올리고, 응답 필드를 시드에 반영한다.
 
-## 시드 보강 파이프라인(M2에서 구현)
-`tool/enrich_seed.dart`(개발기 전용): 시드 JSON의 `sourceRefs`(부산명소 UC_SEQ / TourAPI contentId)를 읽어 4언어 필드를 채우고 diff를 출력 → 사람이 검토(`TODO(native-review)`) 후 커밋. 앱 런타임은 번들 JSON만 읽어 오프라인 보장.
+## 시드 보강 파이프라인 (M2 구현 완료)
+`tool/enrich_seed.dart` — 개발기 전용, 앱에 포함되지 않음.
+
+```bash
+dart run tool/enrich_seed.dart --live
+```
+
+시드 JSON의 `sourceRefs`를 따라 4로케일을 조회하고 **차이만 출력한다. 자동으로 덮어쓰지 않는다** — 중문 문구는 원어민 검토가 필요하고, Type3 콘텐츠는 요약 자체가 금지이기 때문. 좌표 차이는 30 m 초과만 보고한다.
+
+옵션: `--region <id>` 로 한 지역만, 옵션 없이 실행하면 저장된 픽스처(mock)로 돈다.
+
+앱 런타임은 이 경로를 타지 않는다 — `RegionRepository`는 번들 에셋만 읽어 오프라인을 보장한다(규칙 6).
 
 ## 데이터 출처 표기(앱 내 About + pitch.md)
 "본 앱은 부산광역시 부산명소정보, 한국관광공사 TourAPI(국문·중문간체·중문번체·영문), 부산 빅데이터포털, 부산버스정보를 활용합니다. 지도 © OpenStreetMap contributors · Protomaps."

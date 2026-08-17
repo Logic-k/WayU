@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wayu/core/locale/app_locale.dart';
+import 'package:wayu/core/locale/app_locale_flutter.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/features/language/language_select_screen.dart';
 import 'package:wayu/features/regions/region_list_screen.dart';
@@ -17,7 +18,7 @@ class WayUApp extends ConsumerWidget {
       onGenerateTitle: (BuildContext context) => AppL10n.of(context).appName,
       debugShowCheckedModeBanner: false,
       locale: (selected ?? AppLocale.ko).toLocale(),
-      supportedLocales: AppLocale.supportedLocales,
+      supportedLocales: AppLocaleResolver.supportedLocales,
       localizationsDelegates: AppL10n.localizationsDelegates,
       theme: _buildTheme(),
       home: selected == null
