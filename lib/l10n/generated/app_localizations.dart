@@ -418,6 +418,120 @@ abstract class AppL10n {
   /// **'닫기'**
   String get mapCloseLabel;
 
+  /// No description provided for @stampCollected.
+  ///
+  /// In ko, this message translates to:
+  /// **'스탬프를 획득했습니다'**
+  String get stampCollected;
+
+  /// No description provided for @stampAlreadyHad.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 획득한 스탬프입니다'**
+  String get stampAlreadyHad;
+
+  /// No description provided for @stampSaveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'스탬프를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요'**
+  String get stampSaveFailed;
+
+  /// No description provided for @passportTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'스탬프 여권'**
+  String get passportTitle;
+
+  /// No description provided for @passportEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 스탬프가 없습니다. 체크포인트에서 체크인하면 여기에 쌓입니다'**
+  String get passportEmpty;
+
+  /// No description provided for @passportCompletedBadge.
+  ///
+  /// In ko, this message translates to:
+  /// **'완주'**
+  String get passportCompletedBadge;
+
+  /// No description provided for @certificateTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'완주 인증서'**
+  String get certificateTitle;
+
+  /// No description provided for @certificateOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'완주 인증서 보기'**
+  String get certificateOpen;
+
+  /// No description provided for @certificateNotYet.
+  ///
+  /// In ko, this message translates to:
+  /// **'모든 지점을 모으면 인증서가 열립니다'**
+  String get certificateNotYet;
+
+  /// No description provided for @certificateShare.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유하기'**
+  String get certificateShare;
+
+  /// No description provided for @certificateCopyCaption.
+  ///
+  /// In ko, this message translates to:
+  /// **'캡션 복사'**
+  String get certificateCopyCaption;
+
+  /// No description provided for @certificateCaptionCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'캡션을 복사했습니다'**
+  String get certificateCaptionCopied;
+
+  /// No description provided for @certificateShareFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유하지 못했습니다. 캡션 복사를 써 주세요'**
+  String get certificateShareFailed;
+
+  /// No description provided for @certificateIssuer.
+  ///
+  /// In ko, this message translates to:
+  /// **'WayU · 부산 골목여행 스탬프'**
+  String get certificateIssuer;
+
+  /// No description provided for @passportProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'{collected}/{total} 획득'**
+  String passportProgress(int collected, int total);
+
+  /// No description provided for @certificateStampCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'스탬프 {count}개 완주'**
+  String certificateStampCount(int count);
+
+  /// No description provided for @certificateIssuedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 완주'**
+  String certificateIssuedOn(String date);
+
+  /// No description provided for @shareCaptionBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'부산 {region}에서 스탬프 {count}개를 모두 모았습니다!'**
+  String shareCaptionBody(String region, int count);
+
+  /// No description provided for @shareChannelHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유 시트에서 {channels}를 골라 보세요'**
+  String shareChannelHint(String channels);
+
   /// No description provided for @plannerTitle.
   ///
   /// In ko, this message translates to:

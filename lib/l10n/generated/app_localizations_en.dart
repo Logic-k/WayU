@@ -198,6 +198,77 @@ class AppL10nEn extends AppL10n {
   String get mapCloseLabel => 'Close';
 
   @override
+  String get stampCollected => 'Stamp collected';
+
+  @override
+  String get stampAlreadyHad => 'You already have this stamp';
+
+  @override
+  String get stampSaveFailed =>
+      'Couldn\'t save the stamp. Please try again shortly';
+
+  @override
+  String get passportTitle => 'Stamp passport';
+
+  @override
+  String get passportEmpty =>
+      'No stamps yet. Check in at a checkpoint and they will collect here';
+
+  @override
+  String get passportCompletedBadge => 'Completed';
+
+  @override
+  String get certificateTitle => 'Completion certificate';
+
+  @override
+  String get certificateOpen => 'View completion certificate';
+
+  @override
+  String get certificateNotYet =>
+      'Collect every checkpoint to unlock the certificate';
+
+  @override
+  String get certificateShare => 'Share';
+
+  @override
+  String get certificateCopyCaption => 'Copy caption';
+
+  @override
+  String get certificateCaptionCopied => 'Caption copied';
+
+  @override
+  String get certificateShareFailed =>
+      'Couldn\'t share. Please use Copy caption instead';
+
+  @override
+  String get certificateIssuer => 'WayU · Busan Alley Stamp Trail';
+
+  @override
+  String passportProgress(int collected, int total) {
+    return '$collected/$total collected';
+  }
+
+  @override
+  String certificateStampCount(int count) {
+    return '$count stamps collected';
+  }
+
+  @override
+  String certificateIssuedOn(String date) {
+    return 'Completed $date';
+  }
+
+  @override
+  String shareCaptionBody(String region, int count) {
+    return 'Collected all $count stamps in $region, Busan!';
+  }
+
+  @override
+  String shareChannelHint(String channels) {
+    return 'Look for $channels in the share sheet';
+  }
+
+  @override
   String get plannerTitle => 'Build a course';
 
   @override

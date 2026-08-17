@@ -186,6 +186,73 @@ class AppL10nZh extends AppL10n {
   String get mapCloseLabel => '关闭';
 
   @override
+  String get stampCollected => '已获得印章';
+
+  @override
+  String get stampAlreadyHad => '这枚印章你已经拿过了';
+
+  @override
+  String get stampSaveFailed => '印章保存失败，请稍后再试';
+
+  @override
+  String get passportTitle => '印章护照';
+
+  @override
+  String get passportEmpty => '还没有印章。在打卡点打卡后就会集中显示在这里';
+
+  @override
+  String get passportCompletedBadge => '已完成';
+
+  @override
+  String get certificateTitle => '完成证书';
+
+  @override
+  String get certificateOpen => '查看完成证书';
+
+  @override
+  String get certificateNotYet => '集齐全部打卡点后即可解锁证书';
+
+  @override
+  String get certificateShare => '分享';
+
+  @override
+  String get certificateCopyCaption => '复制文案';
+
+  @override
+  String get certificateCaptionCopied => '文案已复制';
+
+  @override
+  String get certificateShareFailed => '分享失败，请改用复制文案';
+
+  @override
+  String get certificateIssuer => 'WayU · 釜山巷弄漫游印章';
+
+  @override
+  String passportProgress(int collected, int total) {
+    return '已获得 $collected/$total';
+  }
+
+  @override
+  String certificateStampCount(int count) {
+    return '集齐 $count 枚印章';
+  }
+
+  @override
+  String certificateIssuedOn(String date) {
+    return '$date 完成';
+  }
+
+  @override
+  String shareCaptionBody(String region, int count) {
+    return '在釜山$region集齐了 $count 枚印章！';
+  }
+
+  @override
+  String shareChannelHint(String channels) {
+    return '可以在分享面板里选择 $channels';
+  }
+
+  @override
   String get plannerTitle => '生成路线';
 
   @override
@@ -448,6 +515,73 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get mapCloseLabel => '關閉';
+
+  @override
+  String get stampCollected => '已獲得印章';
+
+  @override
+  String get stampAlreadyHad => '這枚印章你已經拿過了';
+
+  @override
+  String get stampSaveFailed => '印章儲存失敗，請稍後再試';
+
+  @override
+  String get passportTitle => '印章護照';
+
+  @override
+  String get passportEmpty => '還沒有印章。在打卡點打卡後就會集中顯示在這裡';
+
+  @override
+  String get passportCompletedBadge => '已完成';
+
+  @override
+  String get certificateTitle => '完成證書';
+
+  @override
+  String get certificateOpen => '查看完成證書';
+
+  @override
+  String get certificateNotYet => '蒐集完所有打卡點即可解鎖證書';
+
+  @override
+  String get certificateShare => '分享';
+
+  @override
+  String get certificateCopyCaption => '複製文案';
+
+  @override
+  String get certificateCaptionCopied => '文案已複製';
+
+  @override
+  String get certificateShareFailed => '分享失敗，請改用複製文案';
+
+  @override
+  String get certificateIssuer => 'WayU · 釜山巷弄漫遊集章';
+
+  @override
+  String passportProgress(int collected, int total) {
+    return '已獲得 $collected/$total';
+  }
+
+  @override
+  String certificateStampCount(int count) {
+    return '蒐集 $count 枚印章';
+  }
+
+  @override
+  String certificateIssuedOn(String date) {
+    return '$date 完成';
+  }
+
+  @override
+  String shareCaptionBody(String region, int count) {
+    return '在釜山$region蒐集到 $count 枚印章！';
+  }
+
+  @override
+  String shareChannelHint(String channels) {
+    return '可以在分享面板中選擇 $channels';
+  }
 
   @override
   String get plannerTitle => '產生路線';

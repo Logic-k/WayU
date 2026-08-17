@@ -55,8 +55,9 @@ TourAPI는 콘텐츠마다 `cpyrhtDivCd`를 준다. **Type3 = 제1유형 + 변�
 | Protomaps 일일 플래닛 빌드 추출본(.pmtiles) — **번들 완료 2.0 MB** | ODbL(OSM) — 앱 내 저작자표시 "© OpenStreetMap contributors · Protomaps" 필수 (`MapScreen`에 상시 노출, 테스트로 강제) | 0 | `pmtiles extract`로 원격 Range 요청, **OSM 타일서버 미접촉**. 절차: docs/pmtiles-pipeline.md |
 | go-pmtiles CLI 1.31.2 (개발기) | BSD-3 | 0 | 앱에 포함되지 않음 |
 | Protomaps basemap 테마 | CC0 | 0 | vector_map_tiles_pmtiles 내장 |
-| Noto Sans KR / SC / TC | SIL OFL 1.1 | 0 | D-03, 사람이 다운로드 |
-| 스탬프/AR 오버레이 이미지 | 자체 제작(SVG/PNG) 또는 CC0 | 0 | 유료 스톡 금지 |
+| Noto Sans KR / SC / TC | SIL OFL 1.1 | 0 | **D-03 = [B] 시스템 폰트로 확정 → 번들하지 않는다**(실기 두부 0개). 중화권 내수 단말에서 두부 확인 시 해당 스크립트 1종만 서브셋 |
+| 스탬프/AR 오버레이 이미지 | **에셋 없음** | 0 | M6 인증서·도장 문양을 **Flutter 도형으로만** 그린다(`certificate_view.dart`). 유료 스톡·폰트 파일 불필요 |
+| 런처 아이콘 mipmap 5종 | 자체 제작(PIL 생성 스크립트 `tool/make_launcher_icon.py`) | 0 | 도형만 사용 — 폰트·스톡 미사용. 재현 가능 |
 | 공공데이터(아래 3절) | 이용허락범위 제한 없음 | 0 | 출처 표기 |
 
 ## 3. 외부 서비스 / API

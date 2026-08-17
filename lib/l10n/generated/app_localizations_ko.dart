@@ -188,6 +188,73 @@ class AppL10nKo extends AppL10n {
   String get mapCloseLabel => '닫기';
 
   @override
+  String get stampCollected => '스탬프를 획득했습니다';
+
+  @override
+  String get stampAlreadyHad => '이미 획득한 스탬프입니다';
+
+  @override
+  String get stampSaveFailed => '스탬프를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String get passportTitle => '스탬프 여권';
+
+  @override
+  String get passportEmpty => '아직 스탬프가 없습니다. 체크포인트에서 체크인하면 여기에 쌓입니다';
+
+  @override
+  String get passportCompletedBadge => '완주';
+
+  @override
+  String get certificateTitle => '완주 인증서';
+
+  @override
+  String get certificateOpen => '완주 인증서 보기';
+
+  @override
+  String get certificateNotYet => '모든 지점을 모으면 인증서가 열립니다';
+
+  @override
+  String get certificateShare => '공유하기';
+
+  @override
+  String get certificateCopyCaption => '캡션 복사';
+
+  @override
+  String get certificateCaptionCopied => '캡션을 복사했습니다';
+
+  @override
+  String get certificateShareFailed => '공유하지 못했습니다. 캡션 복사를 써 주세요';
+
+  @override
+  String get certificateIssuer => 'WayU · 부산 골목여행 스탬프';
+
+  @override
+  String passportProgress(int collected, int total) {
+    return '$collected/$total 획득';
+  }
+
+  @override
+  String certificateStampCount(int count) {
+    return '스탬프 $count개 완주';
+  }
+
+  @override
+  String certificateIssuedOn(String date) {
+    return '$date 완주';
+  }
+
+  @override
+  String shareCaptionBody(String region, int count) {
+    return '부산 $region에서 스탬프 $count개를 모두 모았습니다!';
+  }
+
+  @override
+  String shareChannelHint(String channels) {
+    return '공유 시트에서 $channels를 골라 보세요';
+  }
+
+  @override
   String get plannerTitle => '코스 만들기';
 
   @override

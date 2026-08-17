@@ -8,6 +8,7 @@ import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/data/sensors/location_source.dart';
 import 'package:wayu/domain/checkin/checkin_logic.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/domain/passport/passport.dart';
 import 'package:wayu/features/checkin/camera_preview_view.dart';
 import 'package:wayu/features/checkin/checkin_controller.dart';
 import 'package:wayu/features/checkin/qr_scan_sheet.dart';
@@ -295,6 +296,15 @@ class _StatusCard extends StatelessWidget {
   final CheckinState state;
   final AppL10n l10n;
 
+  /// 스탬프 상태 한 줄. 아직 시도하지 않았으면 null(줄이 없다).
+  static String? _stampLine(StampSaveResult? result, AppL10n l10n) =>
+      switch (result) {
+        null => null,
+        StampSaveResult.collected => l10n.stampCollected,
+        StampSaveResult.alreadyHad => l10n.stampAlreadyHad,
+        StampSaveResult.failed => l10n.stampSaveFailed,
+      };
+
   @override
   Widget build(BuildContext context) {
     final CheckinDecision d = state.decision;
@@ -358,6 +368,33 @@ class _StatusCard extends StatelessWidget {
                     Text(
                       l10n.checkinAccuracyMeters(d.accuracyM!.round()),
                       style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  // 여권에 실제로 남았는지를 말한다. 판정만 통과하고 저장이
+                  // 실패했다면 "체크인 완료"는 사실보다 강한 문구가 된다(규칙 7).
+                  if (_stampLine(state.stamp, l10n) case final String line)
+                    Padding(
+                      key: ValueKey<String>('stamp-${state.stamp!.name}'),
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            state.stamp == StampSaveResult.failed
+                                ? Icons.sync_problem
+                                : Icons.approval,
+                            size: 14,
+                            color: state.stamp == StampSaveResult.failed
+                                ? scheme.error
+                                : scheme.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              line,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),

@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wayu/data/passport/passport_providers.dart';
 import 'package:wayu/data/sensors/heading_source.dart';
 import 'package:wayu/data/sensors/location_source.dart';
 import 'package:wayu/domain/checkin/checkin_logic.dart';
 import 'package:wayu/domain/models/region.dart';
+import 'package:wayu/domain/passport/passport.dart';
+import 'package:wayu/domain/passport/stamp_record.dart';
 
 final Provider<CheckinLogic> checkinLogicProvider = Provider<CheckinLogic>(
   (Ref ref) => const CheckinLogic(),
@@ -28,6 +31,7 @@ class CheckinState {
     required this.headingMode,
     this.heading,
     this.lastFix,
+    this.stamp,
   });
 
   final LocationAvailability availability;
@@ -38,6 +42,17 @@ class CheckinState {
   final double? heading;
 
   final LocationFix? lastFix;
+
+  /// 스탬프 적립 결과. null이면 아직 확정 전(= 적립을 시도하지 않았다).
+  ///
+  /// **"체크인 완료" 문구가 사실이 되게 하는 값이다.** 판정만 통과하고 저장이
+  /// 실패했다면 화면이 그렇게 말해야 한다(규칙 7).
+  final StampSaveResult? stamp;
+
+  /// 이 지점의 스탬프를 실제로 가지고 있는가.
+  bool get hasStamp =>
+      stamp == StampSaveResult.collected ||
+      stamp == StampSaveResult.alreadyHad;
 
   /// 위치 권한이 없어 GPS 경로를 쓸 수 없는 상태인가.
   bool get locationBlocked =>
@@ -56,12 +71,14 @@ class CheckinState {
     double? heading,
     bool clearHeading = false,
     LocationFix? lastFix,
+    StampSaveResult? stamp,
   }) => CheckinState(
     availability: availability ?? this.availability,
     decision: decision ?? this.decision,
     headingMode: headingMode ?? this.headingMode,
     heading: clearHeading ? null : (heading ?? this.heading),
     lastFix: lastFix ?? this.lastFix,
+    stamp: stamp ?? this.stamp,
   );
 }
 
@@ -157,6 +174,47 @@ class CheckinController extends Notifier<CheckinState> {
         deviceHeading: state.heading,
       ),
     );
+    unawaited(_collectIfConfirmed());
+  }
+
+  /// 판정이 확정됐으면 스탬프를 적립한다.
+  ///
+  /// **GPS 스트림은 초당 여러 번 들어온다** — `_collecting` 플래그와
+  /// [CheckinState.hasStamp]로 한 번만 저장한다. 실패했을 때는 다음 fix에서
+  /// 다시 시도한다(일시적 I/O 오류를 흡수한다).
+  bool _collecting = false;
+
+  Future<void> _collectIfConfirmed() async {
+    final StampMethod? method = switch (state.decision.outcome) {
+      CheckinOutcome.confirmedByGps => StampMethod.gps,
+      CheckinOutcome.confirmedByQr => StampMethod.qr,
+      _ => null,
+    };
+    if (method == null || state.hasStamp || _collecting) {
+      return;
+    }
+    final Checkpoint? target = _checkpoint;
+    final Region? region = _region;
+    if (target == null || region == null) {
+      return;
+    }
+
+    _collecting = true;
+    try {
+      final StampSaveResult result = await ref
+          .read(passportProvider.notifier)
+          .collect(
+            StampRecord(
+              regionId: region.id,
+              checkpointId: target.id,
+              at: DateTime.now().toUtc(),
+              method: method,
+            ),
+          );
+      state = state.copyWith(stamp: result);
+    } finally {
+      _collecting = false;
+    }
   }
 
   /// QR 스캔 결과 처리. **GPS 상태와 무관하게 항상 동작한다**(규칙 5).
@@ -169,6 +227,7 @@ class CheckinController extends Notifier<CheckinState> {
           rawScan: rawScan,
         );
     state = state.copyWith(decision: decision);
+    unawaited(_collectIfConfirmed());
     return decision;
   }
 

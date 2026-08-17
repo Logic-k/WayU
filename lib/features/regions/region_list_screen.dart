@@ -5,6 +5,7 @@ import 'package:wayu/core/ui/async_view.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/features/regions/checkpoint_list_screen.dart';
+import 'package:wayu/features/passport/passport_screen.dart';
 import 'package:wayu/l10n/generated/app_localizations.dart';
 
 /// 지역 목록. M1의 스모크 화면 — 시드 JSON이 4로케일로 살아 있음을 보여준다.
@@ -21,6 +22,16 @@ class RegionListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.regionListTitle),
         actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('open-passport'),
+            tooltip: l10n.passportTitle,
+            icon: const Icon(Icons.approval),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => const PassportScreen(),
+              ),
+            ),
+          ),
           IconButton(
             key: const ValueKey<String>('change-language'),
             tooltip: l10n.languageSelectTitle,

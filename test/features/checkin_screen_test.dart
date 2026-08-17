@@ -8,6 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:wayu/core/locale/app_locale.dart';
+import 'package:wayu/data/passport/passport_providers.dart';
+import 'package:wayu/data/passport/passport_store.dart';
+import 'package:wayu/domain/passport/passport.dart';
+import 'package:wayu/domain/passport/stamp_record.dart';
 import 'package:wayu/data/regions/region_providers.dart';
 import 'package:wayu/data/sensors/heading_source.dart';
 import 'package:wayu/data/sensors/location_source.dart';
@@ -48,6 +52,7 @@ Widget _app({
   required LocationSource location,
   HeadingSource? heading,
   Future<List<CameraDescription>> Function()? cameras,
+  PassportStore? passport,
 }) => ProviderScope(
   overrides: [
     locationSourceProvider.overrideWithValue(location),
@@ -55,6 +60,7 @@ Widget _app({
       heading ?? _FixedHeading(null, HeadingMode.unavailable),
     ),
     selectedLocaleProvider.overrideWith(_PresetLocale.new),
+    if (passport != null) passportStoreProvider.overrideWithValue(passport),
   ],
   child: MaterialApp(
     localizationsDelegates: AppL10n.localizationsDelegates,
@@ -77,6 +83,20 @@ Widget _app({
 /// `Distance`로 계산한다.
 LatLng _northOf(LatLng p, double metres) =>
     const Distance().offset(p, metres, 0);
+
+
+/// 저장이 항상 터지는 저장소 — 규칙 7(사실을 말한다) 검증용.
+class _FailingPassportStore implements PassportStore {
+  @override
+  Future<Passport> load() async => Passport.empty;
+
+  @override
+  Future<bool> add(StampRecord stamp) async =>
+      throw StateError('디스크 쓰기 실패');
+
+  @override
+  Future<void> clear() async {}
+}
 
 LocationFix _fixAt(LatLng p, double accuracy) =>
     LocationFix(position: p, accuracyM: accuracy, at: DateTime(2026, 8, 17));
@@ -226,12 +246,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.navigation), findsNothing, reason: '화살표를 숨겨야 한다');
-      expect(find.textContaining('방향을 읽을 수 없어'), findsOneWidget);
       expect(
         find.text('체크인 완료'),
         findsOneWidget,
         reason: '나침반이 없어도 체크인은 되어야 한다',
       );
+
+      // 나침반 안내는 화면 맨 아래에 있다. 800×600 테스트 화면에서는 접혀
+      // 있어서 ListView가 아직 만들지 않았으므로 스크롤해서 확인한다.
+      // (실기 세로 화면에서는 한 화면에 들어온다)
+      await tester.scrollUntilVisible(
+        find.textContaining('방향을 읽을 수 없어'),
+        200,
+      );
+      expect(find.textContaining('방향을 읽을 수 없어'), findsOneWidget);
     });
 
     testWidgets('방위가 있고 아직 멀면 화살표를 그린다', (WidgetTester tester) async {
@@ -291,6 +319,129 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.navigation), findsNothing);
+    });
+  });
+
+  group('⭐ M6: 체크인이 여권에 실제로 남는다', () {
+    testWidgets('GPS 확정 → 스탬프가 저장된다', (WidgetTester tester) async {
+      // 이 테스트가 "체크인 완료"를 사실로 만든다. M5까지는 판정만 하고
+      // 아무것도 저장하지 않았다.
+      final InMemoryPassportStore store = InMemoryPassportStore();
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 6)],
+          ),
+          heading: _FixedHeading(0, HeadingMode.compass),
+          passport: store,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('체크인 완료'), findsOneWidget);
+      expect(find.text('스탬프를 획득했습니다'), findsOneWidget);
+
+      final Passport saved = await store.load();
+      expect(saved.has(region.id, tunnel.id), isTrue, reason: '저장소에 남아야 한다');
+      expect(saved.stampFor(region.id, tunnel.id)!.method, StampMethod.gps);
+    });
+
+    testWidgets('이미 가진 스탬프면 그렇게 말한다 (재방문)', (WidgetTester tester) async {
+      final InMemoryPassportStore store = InMemoryPassportStore(<StampRecord>[
+        StampRecord(
+          regionId: region.id,
+          checkpointId: tunnel.id,
+          at: DateTime.utc(2026, 8, 1),
+          method: StampMethod.qr,
+        ),
+      ]);
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 6)],
+          ),
+          passport: store,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('이미 획득한 스탬프입니다'), findsOneWidget);
+      expect(find.text('스탬프를 획득했습니다'), findsNothing);
+
+      final Passport saved = await store.load();
+      expect(
+        saved.stampFor(region.id, tunnel.id)!.method,
+        StampMethod.qr,
+        reason: '첫 방문 기록을 덮지 않는다',
+      );
+    });
+
+    testWidgets('⭐ 저장이 실패하면 사실을 말한다 (규칙 7)', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 6)],
+          ),
+          passport: _FailingPassportStore(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('스탬프를 저장하지 못했습니다'), findsOneWidget);
+      expect(
+        find.text('체크인 완료'),
+        findsOneWidget,
+        reason: '판정 자체는 유효하다 — 화면이 죽지 않는다',
+      );
+    });
+
+    testWidgets('반경 밖에서는 스탬프를 주지 않는다', (WidgetTester tester) async {
+      final InMemoryPassportStore store = InMemoryPassportStore();
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(_northOf(tunnel.coord, 300), 8)],
+          ),
+          passport: store,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect((await store.load()).isEmpty, isTrue);
+      expect(find.text('스탬프를 획득했습니다'), findsNothing);
+    });
+
+    testWidgets('⭐ GPS 오차가 크면 스탬프를 주지 않는다 (규칙 5)', (
+      WidgetTester tester,
+    ) async {
+      // 반경 안이지만 정확도가 나쁘면 확정하지 않는다 — 스탬프도 없다.
+      final InMemoryPassportStore store = InMemoryPassportStore();
+      await tester.pumpWidget(
+        _app(
+          region: region,
+          checkpoint: tunnel,
+          location: FakeLocationSource(
+            availability: LocationAvailability.granted,
+            fixesToEmit: <LocationFix>[_fixAt(tunnel.coord, 120)],
+          ),
+          passport: store,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect((await store.load()).isEmpty, isTrue);
     });
   });
 
