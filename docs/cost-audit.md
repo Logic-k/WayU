@@ -79,3 +79,6 @@ TourAPI는 콘텐츠마다 `cpyrhtDivCd`를 준다. **Type3 = 제1유형 + 변�
 | go-pmtiles CLI | BSD-3 | extract/convert |
 | QGIS (B 경로만) | GPL-2+ | 데스크톱 렌더 — 산출 데이터만 사용, 앱 링크 없음 |
 | Google AI Studio | 무료 | 쿼터 실측 |
+| Pillow (Python) | MIT-CMU | 런처 아이콘 생성 · 제출서류 스크린샷 축소. **앱에 포함되지 않음** |
+| 한글 Office 2024 (사용자 PC 기설치) | 사용자 보유 라이선스 | 제출 hwpx **실제 열림·PDF 렌더 검증**. 프로젝트가 새로 구매한 것이 아니며 산출물에도 포함되지 않음 |
+| 주최측 신청서식 `tool/submission/form.hwpx` | 공모 공고 첨부물(제출 목적 사용) | 제출서류 생성 원본. 로컬 저장소에만 둔다 |

@@ -38,3 +38,7 @@ assets/tiles/*.pmtiles.tmp
 # OS
 Thumbs.db
 .DS_Store
+
+# Python 캐시 (tool/ 스크립트)
+__pycache__/
+*.pyc
