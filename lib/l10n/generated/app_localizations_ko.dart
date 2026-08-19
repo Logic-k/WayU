@@ -365,6 +365,21 @@ class AppL10nKo extends AppL10n {
   }
 
   @override
+  String plannerReasonPersona(String persona) {
+    return '부산관광공사 페르소나 분석의 \'$persona\' 성향을 반영했습니다';
+  }
+
+  @override
+  String plannerReasonCityTourFree(String route, int minutes) {
+    return '부산관광공사 시티투어 $route 자유시간 $minutes분에 맞췄습니다';
+  }
+
+  @override
+  String plannerReasonCityTourClosed(String days) {
+    return '오늘은 시티투어가 쉽니다 (휴무 $days)';
+  }
+
+  @override
   String plannerExcludedTitle(int count) {
     return '제외된 $count곳 보기';
   }

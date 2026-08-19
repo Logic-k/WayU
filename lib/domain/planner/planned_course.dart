@@ -105,6 +105,15 @@ enum PlannerReasonKind {
 
   /// 혼잡 시간대를 피했다
   crowdAvoidance,
+
+  /// 부산관광공사 페르소나 분석으로 관심사 가중치를 잡았다
+  persona,
+
+  /// 부산관광공사 시티투어 시간표에 맞춰 시간 예산을 잡았다
+  cityTourFreeTime,
+
+  /// 오늘은 시티투어가 쉬는 날이다
+  cityTourClosed,
 }
 
 class ExcludedCheckpoint {

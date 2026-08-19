@@ -1,0 +1,113 @@
+{
+  "source": "bto-persona:15152102",
+  "sourceName": "부산관광공사 부산방문 내국인 관광객 페르소나 분석",
+  "provider": "부산관광공사",
+  "license": "이용허락범위 제한 없음",
+  "note": "원본은 120쪽 PDF 보고서다. 아래 수치는 보고서 본문에서 옮겨 적었고 근거 쪽을 evidencePage에 남겨 검증할 수 있게 했다. 보고서에 없는 값은 만들지 않았다.",
+  "baseTotal": 485766,
+  "classifiedTotal": 454513,
+  "unclassifiedNote": "9개 유형의 합은 454,513명으로 모집단 485,766명보다 31,253명(6.4%) 적다. 보고서가 전원을 유형에 넣지 않았다. 합계를 모집단과 같다고 적지 않는다.",
+  "transitShareAll": 14.1,
+  "evidencePage": { "transitShare": 67, "genderShare": 17, "visitPattern": 66, "theme": 23 },
+  "personas": [
+    {
+      "id": "mzWalker",
+      "name": "MZ뚜벅이족",
+      "distance": "원거리",
+      "count": 36606,
+      "transitShare": 26.7,
+      "femaleShare": 58.0,
+      "walkFriendly": true,
+      "traits": ["대중교통 이용률 9개 유형 중 1위", "평균 여행 기간 가장 김", "방문 관광지 수 가장 많음", "20~34세 비중 높음"],
+      "interestWeights": { "photo": 1.0, "food": 0.8, "history": 0.6, "sea": 0.7, "rest": 0.4 }
+    },
+    {
+      "id": "moodSpender",
+      "name": "감성소비족",
+      "distance": "원거리",
+      "count": 45646,
+      "transitShare": 21.9,
+      "femaleShare": 42.7,
+      "walkFriendly": true,
+      "traits": ["대중교통 이용률 평균 이상", "미식 관광지 방문 비중 높음"],
+      "interestWeights": { "photo": 0.9, "food": 1.0, "history": 0.5, "sea": 0.6, "rest": 0.5 }
+    },
+    {
+      "id": "starSeaLeisure",
+      "name": "별빛해양레저족",
+      "distance": "원거리",
+      "count": 57351,
+      "transitShare": 20.8,
+      "femaleShare": 48.3,
+      "walkFriendly": true,
+      "traits": ["해양 관광지 방문 비중 높음", "여가·숙박 관심 높음"],
+      "interestWeights": { "photo": 0.7, "food": 0.6, "history": 0.4, "sea": 1.0, "rest": 0.4 }
+    },
+    {
+      "id": "seaMood",
+      "name": "바다감성족",
+      "distance": "원거리",
+      "count": 61329,
+      "transitShare": 17.2,
+      "femaleShare": 45.2,
+      "walkFriendly": true,
+      "traits": ["해양 관광지 방문 비중 높음"],
+      "interestWeights": { "photo": 0.8, "food": 0.6, "history": 0.4, "sea": 1.0, "rest": 0.4 }
+    },
+    {
+      "id": "healingFamily",
+      "name": "힐링 가족여행객",
+      "distance": "원거리",
+      "count": 35235,
+      "transitShare": 15.3,
+      "femaleShare": 36.2,
+      "walkFriendly": true,
+      "traits": ["고소득 소비층 비중 비교적 높음"],
+      "interestWeights": { "photo": 0.6, "food": 0.7, "history": 0.6, "sea": 0.6, "rest": 1.0 }
+    },
+    {
+      "id": "foodLover",
+      "name": "근거리 맛집애호가",
+      "distance": "근거리",
+      "count": 80736,
+      "transitShare": 11.3,
+      "femaleShare": 53.4,
+      "walkFriendly": false,
+      "traits": ["9개 유형 중 규모 최대", "여성 비중 높음"],
+      "interestWeights": { "photo": 0.5, "food": 1.0, "history": 0.4, "sea": 0.4, "rest": 0.5 }
+    },
+    {
+      "id": "nightCity",
+      "name": "도심야행객",
+      "distance": "근거리",
+      "count": 48497,
+      "transitShare": 10.1,
+      "femaleShare": 44.3,
+      "walkFriendly": false,
+      "traits": ["체험 관광지 소비 비중 높음", "20~34세 젊은 층", "여행·숙박·여가 관심 높음"],
+      "interestWeights": { "photo": 0.8, "food": 0.8, "history": 0.5, "sea": 0.4, "rest": 0.3 }
+    },
+    {
+      "id": "premiumFamily",
+      "name": "프리미엄 가족 나들이객",
+      "distance": "근거리",
+      "count": 15235,
+      "transitShare": 6.8,
+      "femaleShare": 25.1,
+      "walkFriendly": false,
+      "traits": ["여행당 소비금액·관광업종 소비금액 매우 높음", "테마 관광지 선호", "45세 이상 비중 높음"],
+      "interestWeights": { "photo": 0.5, "food": 0.7, "history": 0.6, "sea": 0.5, "rest": 0.8 }
+    },
+    {
+      "id": "trekker",
+      "name": "트레킹족",
+      "distance": "근거리",
+      "count": 73878,
+      "transitShare": 5.4,
+      "femaleShare": 39.8,
+      "walkFriendly": false,
+      "traits": ["대중교통 이용률 9개 유형 중 최저", "평균 여행 기간 가장 짧음", "방문 관광지 수 가장 적음", "자연 관광지 선호", "45세 이상 비중 높음"],
+      "interestWeights": { "photo": 0.6, "food": 0.4, "history": 0.4, "sea": 0.8, "rest": 0.3 }
+    }
+  ]
+}

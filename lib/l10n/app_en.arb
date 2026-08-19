@@ -1,97 +1,108 @@
 {
   "@@locale": "en",
-
   "appName": "WayU",
   "appTagline": "Busan Alley Stamp Trail",
   "languageSelectTitle": "Choose your language",
-
   "languageNameKo": "한국어",
   "languageNameZhHans": "简体中文",
   "languageNameZhHant": "繁體中文",
   "languageNameEn": "English",
-
   "continueLabel": "Continue",
-
   "regionListTitle": "Choose a destination",
-
   "checkpointCount": "{count} checkpoints",
   "@checkpointCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "courseCount": "{count} courses",
   "@courseCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "durationMinutes": "About {minutes} min",
   "@durationMinutes": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
-
   "coursesSectionTitle": "Suggested courses",
   "checkpointsSectionTitle": "Checkpoints",
   "mapSectionTitle": "Map",
   "mapBasemapMissing": "Basemap could not be loaded — showing checkpoint positions only",
-
   "difficultyEasy": "Easy",
   "difficultyNormal": "Moderate",
   "difficultyHard": "Hard",
-
   "accessibilityStairs": "Stairs",
   "accessibilitySteep": "Steep slope",
   "accessibilityWheelchair": "Wheelchair accessible",
-
   "crowdPeakLabel": "Busiest around {peak}",
   "@crowdPeakLabel": {
     "placeholders": {
-      "peak": { "type": "String" }
+      "peak": {
+        "type": "String"
+      }
     }
   },
-
   "offlineReadyNotice": "Works without a network connection",
   "dataAttribution": "Data: Busan Attractions Info (Busan Metropolitan City), KTO TourAPI",
   "seedCoordNotice": "Coordinates are estimates pending field verification",
-
   "checkinTitle": "Check in",
   "checkinCameraPlaceholder": "Point the camera toward the checkpoint",
-
   "checkinDistanceMeters": "{meters} m",
   "@checkinDistanceMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinAccuracyMeters": "Location accuracy ±{meters} m",
   "@checkinAccuracyMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
-
   "checkinConfirmedGps": "Checked in",
   "checkinConfirmedQr": "Checked in with QR",
   "checkinTooFar": "Get within {radius} m",
   "@checkinTooFar": {
-    "placeholders": { "radius": { "type": "int" } }
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
   },
   "checkinGpsUnreliable": "GPS accuracy is ±{meters} m — too rough to confirm. Please check in with the QR code",
   "@checkinGpsUnreliable": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinNoFix": "Looking for your location. You can also check in with QR",
   "checkinQrUnrecognized": "Not a WayU check-in QR code",
   "checkinQrMismatch": "This QR belongs to a different checkpoint",
   "checkinQrIsForOther": "That is the QR for {name}",
   "@checkinQrIsForOther": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-
   "checkinQrTitle": "QR check-in",
   "checkinQrScanButton": "Scan QR code",
-
   "checkinLocationDenied": "You can still check in with QR without location access",
   "checkinLocationDeniedForever": "Location access is blocked. Allow it in Settings, or check in with QR",
   "checkinLocationServiceOff": "Location services are off. You can check in with QR",
@@ -103,14 +114,11 @@
   "checkinCameraUnavailable": "The camera is unavailable — showing distance and direction only",
   "checkinQrAimHint": "Line the QR code up inside the frame",
   "checkinArrived": "You've arrived",
-
   "mapTapMarkerHint": "Tap a stop to see its name",
   "mapCloseLabel": "Close",
-
   "stampCollected": "Stamp collected",
   "stampAlreadyHad": "You already have this stamp",
   "stampSaveFailed": "Couldn't save the stamp. Please try again shortly",
-
   "passportTitle": "Stamp passport",
   "passportEmpty": "No stamps yet. Check in at a checkpoint and they will collect here",
   "passportCompletedBadge": "Completed",
@@ -124,30 +132,97 @@
   "certificateShareFailed": "Couldn't share. Please use Copy caption instead",
   "certificateIssuer": "WayU · Busan Alley Stamp Trail",
   "passportProgress": "{collected}/{total} collected",
-  "@passportProgress": { "placeholders": { "collected": { "type": "int" }, "total": { "type": "int" } } },
+  "@passportProgress": {
+    "placeholders": {
+      "collected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "certificateStampCount": "{count} stamps collected",
-  "@certificateStampCount": { "placeholders": { "count": { "type": "int" } } },
+  "@certificateStampCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "certificateIssuedOn": "Completed {date}",
-  "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
+  "@certificateIssuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "shareCaptionBody": "Collected all {count} stamps in {region}, Busan!",
-  "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareCaptionCourseBody": "Finished the {course} in {region}, Busan — {count} stamps!",
-  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionCourseBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareChannelHint": "Look for {channels} in the share sheet",
-  "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
-
+  "@shareChannelHint": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "guideSectionTitle": "Cultural tour guides",
   "guideLangOk": "On-site commentary is available in your language",
   "guideLangNo": "No commentary in your language here — use the in-app commentary (4 languages)",
   "guideNone": "No cultural tour guide house in this area. The app provides commentary in 4 languages",
   "guideSourceNote": "Source: Busan Tourism Organization — Cultural Tour Guide Houses",
   "guideDistance": "{metres} m away",
-  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "@guideDistance": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
   "guideHours": "Open {start}–{end}",
-  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "@guideHours": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "guideClosed": "Closed {days}",
-  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
-
+  "@guideClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerTitle": "Build a course",
   "plannerGenerate": "Build course",
   "plannerTimeLabel": "Time available",
@@ -164,9 +239,15 @@
   "plannerResultSummary": "{stops} stops · about {minutes} min · {metres} m on foot",
   "@plannerResultSummary": {
     "placeholders": {
-      "stops": { "type": "int" },
-      "minutes": { "type": "int" },
-      "metres": { "type": "int" }
+      "stops": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "metres": {
+        "type": "int"
+      }
     }
   },
   "plannerNoResult": "No stops match these conditions. Try adjusting mobility or time",
@@ -174,13 +255,64 @@
   "plannerNarrativeOff": "Built from public data and rules only — no AI text used",
   "plannerNarrativeFailed": "Couldn't fetch the AI text. The course is ready to use as is",
   "plannerReasonMobility": "Excluded {count} stops that do not match your walking conditions",
-  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonMobility": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerReasonInterest": "Prioritised stops matching your interests",
   "plannerReasonVisitorProfile": "Weighted by Busan tourism survey visitor patterns",
   "plannerReasonCrowd": "Lowered {count} stops that are busy right now",
-  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonCrowd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonPersona": "Matched the \"{persona}\" profile from the Busan Tourism Organization persona study",
+  "@plannerReasonPersona": {
+    "placeholders": {
+      "persona": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerReasonCityTourFree": "Fitted to the {minutes}-minute stop on the City Tour {route} line",
+  "@plannerReasonCityTourFree": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonCityTourClosed": "The City Tour does not run today (closed {days})",
+  "@plannerReasonCityTourClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerExcludedTitle": "See {count} excluded stops",
-  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerExcludedMobility": "{stairs} stairs or a steep slope",
-  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
+  "@plannerExcludedMobility": {
+    "placeholders": {
+      "stairs": {
+        "type": "int"
+      }
+    }
+  }
 }

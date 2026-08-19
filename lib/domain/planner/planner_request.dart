@@ -48,6 +48,8 @@ class PlannerRequest {
     required this.interests,
     required this.locale,
     this.startHour,
+    this.arrivedByCityTour = false,
+    this.weekday,
   });
 
   final String regionId;
@@ -61,6 +63,16 @@ class PlannerRequest {
 
   /// 출발 시각(0~23). 주면 혼잡 시간대를 회피 가중치에 쓴다. null이면 무시.
   final int? startHour;
+
+  /// 부산관광공사 시티투어로 왔는가.
+  ///
+  /// 참이면 **시간 예산을 사용자가 고른 값이 아니라 시티투어 자유시간으로 잡는다.**
+  /// 서부산테마 노선은 감천에 60분을 준다 — 그 안에 버스로 돌아가야 하므로
+  /// 사용자가 90분을 골랐어도 60분짜리 코스를 만들어야 한다.
+  final bool arrivedByCityTour;
+
+  /// 요일(`DateTime.weekday`, 월=1 … 일=7). 시티투어 휴무일 판단에 쓴다.
+  final int? weekday;
 
   /// LLM에 보낼 때 쓰는 시간 구간. **분 단위 원값을 보내지 않는다** —
   /// 정밀한 값은 개인 일정을 추정할 여지를 준다.

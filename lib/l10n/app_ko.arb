@@ -1,21 +1,17 @@
 {
   "@@locale": "ko",
-
   "appName": "WayU",
   "@appName": {
     "description": "앱 이름. 모든 로케일에서 동일하게 유지한다."
   },
-
   "appTagline": "부산 골목여행 스탬프",
   "@appTagline": {
     "description": "언어 선택 화면의 부제"
   },
-
   "languageSelectTitle": "언어를 선택하세요",
   "@languageSelectTitle": {
     "description": "첫 화면 제목. 각 로케일 자국어로 표기"
   },
-
   "languageNameKo": "한국어",
   "languageNameZhHans": "简体中文",
   "languageNameZhHant": "繁體中文",
@@ -23,36 +19,36 @@
   "@languageNameKo": {
     "description": "언어 이름은 로케일과 무관하게 항상 자국어 표기(endonym) — 번역하지 않는다."
   },
-
   "continueLabel": "계속",
-
   "regionListTitle": "여행지 선택",
   "@regionListTitle": {
     "description": "지역 목록 화면 제목"
   },
-
   "checkpointCount": "{count}개 체크포인트",
   "@checkpointCount": {
     "description": "지역 카드의 체크포인트 수",
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "courseCount": "{count}개 코스",
   "@courseCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "durationMinutes": "약 {minutes}분",
   "@durationMinutes": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
-
   "coursesSectionTitle": "추천 코스",
   "checkpointsSectionTitle": "체크포인트",
   "mapSectionTitle": "지도",
@@ -60,74 +56,85 @@
   "@mapSectionTitle": {
     "description": "오프라인 지도 화면 진입 버튼"
   },
-
   "difficultyEasy": "쉬움",
   "difficultyNormal": "보통",
   "difficultyHard": "어려움",
-
   "accessibilityStairs": "계단",
   "accessibilitySteep": "급경사",
   "accessibilityWheelchair": "휠체어 접근 가능",
-
   "crowdPeakLabel": "혼잡 시간대 {peak}",
   "@crowdPeakLabel": {
     "placeholders": {
-      "peak": { "type": "String" }
+      "peak": {
+        "type": "String"
+      }
     }
   },
-
   "offlineReadyNotice": "네트워크 없이 사용할 수 있습니다",
   "@offlineReadyNotice": {
     "description": "오프라인 동작(규칙 6)을 사용자에게 알리는 배너"
   },
-
   "dataAttribution": "출처: 부산광역시 부산명소정보, 한국관광공사 TourAPI",
   "@dataAttribution": {
     "description": "공공데이터 출처 표기. 지도 저작자표시는 M3에서 별도 추가"
   },
-
   "seedCoordNotice": "좌표는 현장 검증 전 추정값입니다",
   "@seedCoordNotice": {
     "description": "coordSource=estimate 인 체크포인트에 표시"
   },
-
   "checkinTitle": "체크인",
   "checkinCameraPlaceholder": "카메라를 체크포인트 방향으로 비춰 주세요",
   "@checkinCameraPlaceholder": {
     "description": "라이트 AR 프리뷰 자리. 카메라가 없거나 권한이 없을 때도 남는다"
   },
-
   "checkinDistanceMeters": "{meters}m",
   "@checkinDistanceMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinAccuracyMeters": "위치 정확도 ±{meters}m",
   "@checkinAccuracyMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
-
   "checkinConfirmedGps": "체크인 완료",
   "checkinConfirmedQr": "QR로 체크인 완료",
   "checkinTooFar": "{radius}m 안까지 다가가 주세요",
   "@checkinTooFar": {
-    "placeholders": { "radius": { "type": "int" } }
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
   },
   "checkinGpsUnreliable": "GPS 오차가 ±{meters}m로 커서 확인할 수 없습니다. QR로 체크인해 주세요",
   "@checkinGpsUnreliable": {
     "description": "규칙 5의 핵심 안내 — 골목에서 가장 자주 나오는 상태",
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinNoFix": "위치를 찾는 중입니다. QR로도 체크인할 수 있습니다",
   "checkinQrUnrecognized": "WayU 체크인 QR이 아닙니다",
   "checkinQrMismatch": "다른 체크포인트의 QR입니다",
   "checkinQrIsForOther": "{name}의 QR입니다",
   "@checkinQrIsForOther": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-
   "checkinQrTitle": "QR 체크인",
   "checkinQrScanButton": "QR 스캔하기",
-
   "checkinLocationDenied": "위치 권한이 없어도 QR로 체크인할 수 있습니다",
   "checkinLocationDeniedForever": "위치 권한이 차단되어 있습니다. 설정에서 허용하거나 QR로 체크인해 주세요",
   "checkinLocationServiceOff": "기기의 위치 서비스가 꺼져 있습니다. QR로 체크인할 수 있습니다",
@@ -139,14 +146,11 @@
   "checkinCameraUnavailable": "카메라를 쓸 수 없어 거리와 방향만 안내합니다",
   "checkinQrAimHint": "QR을 사각형 안에 맞춰 주세요",
   "checkinArrived": "도착했습니다",
-
   "mapTapMarkerHint": "지점을 누르면 이름이 보입니다",
   "mapCloseLabel": "닫기",
-
   "stampCollected": "스탬프를 획득했습니다",
   "stampAlreadyHad": "이미 획득한 스탬프입니다",
   "stampSaveFailed": "스탬프를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요",
-
   "passportTitle": "스탬프 여권",
   "passportEmpty": "아직 스탬프가 없습니다. 체크포인트에서 체크인하면 여기에 쌓입니다",
   "passportCompletedBadge": "완주",
@@ -160,30 +164,97 @@
   "certificateShareFailed": "공유하지 못했습니다. 캡션 복사를 써 주세요",
   "certificateIssuer": "WayU · 부산 골목여행 스탬프",
   "passportProgress": "{collected}/{total} 획득",
-  "@passportProgress": { "placeholders": { "collected": { "type": "int" }, "total": { "type": "int" } } },
+  "@passportProgress": {
+    "placeholders": {
+      "collected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "certificateStampCount": "스탬프 {count}개 완주",
-  "@certificateStampCount": { "placeholders": { "count": { "type": "int" } } },
+  "@certificateStampCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "certificateIssuedOn": "{date} 완주",
-  "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
+  "@certificateIssuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "shareCaptionBody": "부산 {region}에서 스탬프 {count}개를 모두 모았습니다!",
-  "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareCaptionCourseBody": "부산 {region}의 {course}를 완주하고 스탬프 {count}개를 모았습니다!",
-  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionCourseBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareChannelHint": "공유 시트에서 {channels}를 골라 보세요",
-  "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
-
+  "@shareChannelHint": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "guideSectionTitle": "문화관광해설",
   "guideLangOk": "내 언어로 해설을 받을 수 있습니다",
   "guideLangNo": "이 언어의 해설은 제공되지 않습니다. 앱의 4개 언어 해설을 이용해 주세요",
   "guideNone": "이 지역에는 문화관광해설사의 집이 없습니다. 앱이 4개 언어 해설을 제공합니다",
   "guideSourceNote": "출처: 부산관광공사 문화관광해설사의 집",
   "guideDistance": "{metres}m 거리",
-  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "@guideDistance": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
   "guideHours": "운영 {start}~{end}",
-  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "@guideHours": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "guideClosed": "휴무 {days}",
-  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
-
+  "@guideClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerTitle": "코스 만들기",
   "plannerGenerate": "코스 만들기",
   "plannerTimeLabel": "쓸 수 있는 시간",
@@ -200,9 +271,15 @@
   "plannerResultSummary": "{stops}곳 · 약 {minutes}분 · 걷는 거리 {metres}m",
   "@plannerResultSummary": {
     "placeholders": {
-      "stops": { "type": "int" },
-      "minutes": { "type": "int" },
-      "metres": { "type": "int" }
+      "stops": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "metres": {
+        "type": "int"
+      }
     }
   },
   "plannerNoResult": "조건에 맞는 지점이 없습니다. 보행 조건이나 시간을 조정해 보세요",
@@ -210,13 +287,64 @@
   "plannerNarrativeOff": "AI 설명문 없이 공공데이터와 규칙만으로 만든 코스입니다",
   "plannerNarrativeFailed": "AI 설명문을 받지 못했습니다. 코스는 그대로 쓸 수 있습니다",
   "plannerReasonMobility": "보행 조건에 맞지 않는 {count}곳을 제외했습니다",
-  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonMobility": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerReasonInterest": "선택한 관심사에 맞는 지점을 앞세웠습니다",
   "plannerReasonVisitorProfile": "부산 관광실태조사의 방문 성향을 반영했습니다",
   "plannerReasonCrowd": "지금 혼잡한 {count}곳의 순서를 낮췄습니다",
-  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonCrowd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonPersona": "부산관광공사 페르소나 분석의 '{persona}' 성향을 반영했습니다",
+  "@plannerReasonPersona": {
+    "placeholders": {
+      "persona": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerReasonCityTourFree": "부산관광공사 시티투어 {route} 자유시간 {minutes}분에 맞췄습니다",
+  "@plannerReasonCityTourFree": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonCityTourClosed": "오늘은 시티투어가 쉽니다 (휴무 {days})",
+  "@plannerReasonCityTourClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerExcludedTitle": "제외된 {count}곳 보기",
-  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerExcludedMobility": "계단 {stairs}개 또는 급경사",
-  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
+  "@plannerExcludedMobility": {
+    "placeholders": {
+      "stairs": {
+        "type": "int"
+      }
+    }
+  }
 }

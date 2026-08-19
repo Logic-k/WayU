@@ -42,3 +42,8 @@ Thumbs.db
 # Python 캐시 (tool/ 스크립트)
 __pycache__/
 *.pyc
+
+# 제출서류 — 개인정보·서명 이미지가 들어간다. 저장소에 넣지 않는다.
+# 빈 서식은 `python tool/submission/build.py`로 언제든 다시 만든다.
+submission/
+_submission_backup_*/

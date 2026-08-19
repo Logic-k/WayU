@@ -388,6 +388,21 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
+  String plannerReasonPersona(String persona) {
+    return 'Matched the \"$persona\" profile from the Busan Tourism Organization persona study';
+  }
+
+  @override
+  String plannerReasonCityTourFree(String route, int minutes) {
+    return 'Fitted to the $minutes-minute stop on the City Tour $route line';
+  }
+
+  @override
+  String plannerReasonCityTourClosed(String days) {
+    return 'The City Tour does not run today (closed $days)';
+  }
+
+  @override
   String plannerExcludedTitle(int count) {
     return 'See $count excluded stops';
   }

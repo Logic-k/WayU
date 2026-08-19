@@ -363,6 +363,21 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
+  String plannerReasonPersona(String persona) {
+    return '参考了釜山观光公社游客画像分析中的“$persona”倾向';
+  }
+
+  @override
+  String plannerReasonCityTourFree(String route, int minutes) {
+    return '已按釜山城市观光巴士$route的$minutes分钟自由活动时间安排';
+  }
+
+  @override
+  String plannerReasonCityTourClosed(String days) {
+    return '今天城市观光巴士停运（休息日 $days）';
+  }
+
+  @override
   String plannerExcludedTitle(int count) {
     return '查看被排除的 $count 处';
   }
@@ -729,6 +744,21 @@ class AppL10nZhHant extends AppL10nZh {
   @override
   String plannerReasonCrowd(int count) {
     return '已降低目前擁擠的 $count 處的順序';
+  }
+
+  @override
+  String plannerReasonPersona(String persona) {
+    return '參考了釜山觀光公社旅客輪廓分析中的「$persona」傾向';
+  }
+
+  @override
+  String plannerReasonCityTourFree(String route, int minutes) {
+    return '已依釜山城市觀光巴士$route的$minutes分鐘自由活動時間安排';
+  }
+
+  @override
+  String plannerReasonCityTourClosed(String days) {
+    return '今天城市觀光巴士停駛（休息日 $days）';
   }
 
   @override

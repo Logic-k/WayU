@@ -1,97 +1,108 @@
 {
   "@@locale": "zh_Hant",
-
   "appName": "WayU",
   "appTagline": "釜山巷弄漫遊集章",
   "languageSelectTitle": "請選擇語言",
-
   "languageNameKo": "한국어",
   "languageNameZhHans": "简体中文",
   "languageNameZhHant": "繁體中文",
   "languageNameEn": "English",
-
   "continueLabel": "繼續",
-
   "regionListTitle": "選擇目的地",
-
   "checkpointCount": "{count} 個打卡點",
   "@checkpointCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "courseCount": "{count} 條路線",
   "@courseCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
-
   "durationMinutes": "約 {minutes} 分鐘",
   "@durationMinutes": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
-
   "coursesSectionTitle": "推薦路線",
   "checkpointsSectionTitle": "打卡點",
   "mapSectionTitle": "地圖",
   "mapBasemapMissing": "無法載入地圖底圖，僅顯示打卡點位置",
-
   "difficultyEasy": "輕鬆",
   "difficultyNormal": "適中",
   "difficultyHard": "有挑戰",
-
   "accessibilityStairs": "階梯",
   "accessibilitySteep": "陡坡",
   "accessibilityWheelchair": "無障礙通行",
-
   "crowdPeakLabel": "尖峰時段 {peak}",
   "@crowdPeakLabel": {
     "placeholders": {
-      "peak": { "type": "String" }
+      "peak": {
+        "type": "String"
+      }
     }
   },
-
   "offlineReadyNotice": "免網路也能使用",
   "dataAttribution": "資料來源：釜山廣域市釜山名勝資訊、韓國觀光公社 TourAPI",
   "seedCoordNotice": "座標為實地查證前的估算值",
-
   "checkinTitle": "打卡",
   "checkinCameraPlaceholder": "請將相機鏡頭朝向打卡點",
-
   "checkinDistanceMeters": "{meters} 公尺",
   "@checkinDistanceMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinAccuracyMeters": "定位精確度 ±{meters} 公尺",
   "@checkinAccuracyMeters": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
-
   "checkinConfirmedGps": "打卡成功",
   "checkinConfirmedQr": "已透過 QR Code 打卡",
   "checkinTooFar": "請走到 {radius} 公尺範圍內",
   "@checkinTooFar": {
-    "placeholders": { "radius": { "type": "int" } }
+    "placeholders": {
+      "radius": {
+        "type": "int"
+      }
+    }
   },
   "checkinGpsUnreliable": "GPS 誤差達 ±{meters} 公尺，無法確認。請改用 QR Code 打卡",
   "@checkinGpsUnreliable": {
-    "placeholders": { "meters": { "type": "int" } }
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
   },
   "checkinNoFix": "正在取得位置，也可以用 QR Code 打卡",
   "checkinQrUnrecognized": "這不是 WayU 的打卡 QR Code",
   "checkinQrMismatch": "這是其他打卡點的 QR Code",
   "checkinQrIsForOther": "這是{name}的 QR Code",
   "@checkinQrIsForOther": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-
   "checkinQrTitle": "QR Code 打卡",
   "checkinQrScanButton": "掃描 QR Code",
-
   "checkinLocationDenied": "沒有定位權限也能用 QR Code 打卡",
   "checkinLocationDeniedForever": "定位權限已被封鎖。請在設定中開啟，或改用 QR Code 打卡",
   "checkinLocationServiceOff": "這台裝置的定位服務已關閉，可以用 QR Code 打卡",
@@ -103,14 +114,11 @@
   "checkinCameraUnavailable": "無法使用相機，僅顯示距離與方向",
   "checkinQrAimHint": "請將 QR Code 對準框內",
   "checkinArrived": "已抵達",
-
   "mapTapMarkerHint": "點選地點即可查看名稱",
   "mapCloseLabel": "關閉",
-
   "stampCollected": "已獲得印章",
   "stampAlreadyHad": "這枚印章你已經拿過了",
   "stampSaveFailed": "印章儲存失敗，請稍後再試",
-
   "passportTitle": "印章護照",
   "passportEmpty": "還沒有印章。在打卡點打卡後就會集中顯示在這裡",
   "passportCompletedBadge": "已完成",
@@ -124,30 +132,97 @@
   "certificateShareFailed": "分享失敗，請改用複製文案",
   "certificateIssuer": "WayU · 釜山巷弄漫遊集章",
   "passportProgress": "已獲得 {collected}/{total}",
-  "@passportProgress": { "placeholders": { "collected": { "type": "int" }, "total": { "type": "int" } } },
+  "@passportProgress": {
+    "placeholders": {
+      "collected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "certificateStampCount": "蒐集 {count} 枚印章",
-  "@certificateStampCount": { "placeholders": { "count": { "type": "int" } } },
+  "@certificateStampCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "certificateIssuedOn": "{date} 完成",
-  "@certificateIssuedOn": { "placeholders": { "date": { "type": "String" } } },
+  "@certificateIssuedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "shareCaptionBody": "在釜山{region}蒐集到 {count} 枚印章！",
-  "@shareCaptionBody": { "placeholders": { "region": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareCaptionCourseBody": "在釜山{region}走完了{course}，蒐集 {count} 枚印章！",
-  "@shareCaptionCourseBody": { "placeholders": { "region": { "type": "String" }, "course": { "type": "String" }, "count": { "type": "int" } } },
+  "@shareCaptionCourseBody": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareChannelHint": "可以在分享面板中選擇 {channels}",
-  "@shareChannelHint": { "placeholders": { "channels": { "type": "String" } } },
-
+  "@shareChannelHint": {
+    "placeholders": {
+      "channels": {
+        "type": "String"
+      }
+    }
+  },
   "guideSectionTitle": "文化觀光解說",
   "guideLangOk": "可以用你的語言獲得現場解說",
   "guideLangNo": "此處不提供該語言的解說，請改用本應用的四語解說",
   "guideNone": "本區域沒有文化觀光解說員之家，本應用提供四種語言的解說",
   "guideSourceNote": "資料來源：釜山觀光公社 文化觀光解說員之家",
   "guideDistance": "距離 {metres} 公尺",
-  "@guideDistance": { "placeholders": { "metres": { "type": "int" } } },
+  "@guideDistance": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
   "guideHours": "開放 {start}~{end}",
-  "@guideHours": { "placeholders": { "start": { "type": "String" }, "end": { "type": "String" } } },
+  "@guideHours": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "guideClosed": "休息日 {days}",
-  "@guideClosed": { "placeholders": { "days": { "type": "String" } } },
-
+  "@guideClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerTitle": "產生路線",
   "plannerGenerate": "產生路線",
   "plannerTimeLabel": "可用時間",
@@ -164,9 +239,15 @@
   "plannerResultSummary": "{stops} 處 · 約 {minutes} 分鐘 · 步行 {metres} 公尺",
   "@plannerResultSummary": {
     "placeholders": {
-      "stops": { "type": "int" },
-      "minutes": { "type": "int" },
-      "metres": { "type": "int" }
+      "stops": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "metres": {
+        "type": "int"
+      }
     }
   },
   "plannerNoResult": "沒有符合條件的打卡點，請調整步行條件或時間",
@@ -174,13 +255,64 @@
   "plannerNarrativeOff": "本路線僅由公共資料與規則產生，未使用 AI 文案",
   "plannerNarrativeFailed": "未能取得 AI 文案，路線仍可照常使用",
   "plannerReasonMobility": "已排除不符合步行條件的 {count} 處",
-  "@plannerReasonMobility": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonMobility": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerReasonInterest": "已優先安排符合你興趣的打卡點",
   "plannerReasonVisitorProfile": "已參考釜山觀光實態調查的訪客傾向",
   "plannerReasonCrowd": "已降低目前擁擠的 {count} 處的順序",
-  "@plannerReasonCrowd": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerReasonCrowd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonPersona": "參考了釜山觀光公社旅客輪廓分析中的「{persona}」傾向",
+  "@plannerReasonPersona": {
+    "placeholders": {
+      "persona": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerReasonCityTourFree": "已依釜山城市觀光巴士{route}的{minutes}分鐘自由活動時間安排",
+  "@plannerReasonCityTourFree": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "plannerReasonCityTourClosed": "今天城市觀光巴士停駛（休息日 {days}）",
+  "@plannerReasonCityTourClosed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "plannerExcludedTitle": "查看被排除的 {count} 處",
-  "@plannerExcludedTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@plannerExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerExcludedMobility": "{stairs} 階階梯或陡坡",
-  "@plannerExcludedMobility": { "placeholders": { "stairs": { "type": "int" } } }
+  "@plannerExcludedMobility": {
+    "placeholders": {
+      "stairs": {
+        "type": "int"
+      }
+    }
+  }
 }

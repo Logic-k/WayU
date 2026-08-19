@@ -724,6 +724,24 @@ abstract class AppL10n {
   /// **'지금 혼잡한 {count}곳의 순서를 낮췄습니다'**
   String plannerReasonCrowd(int count);
 
+  /// No description provided for @plannerReasonPersona.
+  ///
+  /// In ko, this message translates to:
+  /// **'부산관광공사 페르소나 분석의 \'{persona}\' 성향을 반영했습니다'**
+  String plannerReasonPersona(String persona);
+
+  /// No description provided for @plannerReasonCityTourFree.
+  ///
+  /// In ko, this message translates to:
+  /// **'부산관광공사 시티투어 {route} 자유시간 {minutes}분에 맞췄습니다'**
+  String plannerReasonCityTourFree(String route, int minutes);
+
+  /// No description provided for @plannerReasonCityTourClosed.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 시티투어가 쉽니다 (휴무 {days})'**
+  String plannerReasonCityTourClosed(String days);
+
   /// No description provided for @plannerExcludedTitle.
   ///
   /// In ko, this message translates to:

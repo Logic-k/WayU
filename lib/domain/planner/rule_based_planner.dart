@@ -2,6 +2,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:wayu/domain/models/region.dart';
 import 'package:wayu/domain/planner/planned_course.dart';
 import 'package:wayu/domain/planner/planner_request.dart';
+import 'package:wayu/domain/citytour/city_tour.dart';
+import 'package:wayu/domain/planner/persona.dart';
 import 'package:wayu/domain/planner/visitor_profile.dart';
 
 /// 온디바이스 규칙 기반 플래너. **항상 동작한다** — 네트워크·LLM·권한 무관.
@@ -16,9 +18,19 @@ import 'package:wayu/domain/planner/visitor_profile.dart';
 /// - 혼잡: 시드의 `crowdHint.peak` — 출발 시각과 겹치면 감점
 /// - 시간: 도보 속도 + 지점당 체류로 예산을 맞춘다
 class RuleBasedPlanner {
-  const RuleBasedPlanner({this.stats = VisitorStats.empty});
+  const RuleBasedPlanner({
+    this.stats = VisitorStats.empty,
+    this.personas = Personas.empty,
+    this.cityTour = CityTour.empty,
+  });
 
   final VisitorStats stats;
+
+  /// 부산관광공사 페르소나 분석(15152102). 관심사 가중치의 근거.
+  final Personas personas;
+
+  /// 부산관광공사 시티투어(15139527·15139526). 시간 예산과 휴무 안내의 근거.
+  final CityTour cityTour;
 
   static const Distance _distance = Distance();
 
@@ -74,9 +86,19 @@ class RuleBasedPlanner {
 
     // 2) 점수 계산
     final VisitorProfile? profile = stats.forRegion(region.id);
+    final Persona? persona = personas.match(request.interests);
     final Map<String, double> scores = <String, double>{};
     for (final Checkpoint c in reachable) {
-      scores[c.id] = _score(c, request, profile);
+      scores[c.id] = _score(c, request, profile, persona);
+    }
+    if (persona != null) {
+      reasons.add(
+        PlannerReason(
+          kind: PlannerReasonKind.persona,
+          detail: persona.name,
+          source: personas.source,
+        ),
+      );
     }
 
     if (request.interests.isNotEmpty) {
@@ -111,7 +133,35 @@ class RuleBasedPlanner {
       }
     }
 
-    // 3) 시간 예산에 맞춰 지점을 고른다.
+    // 3) 시간 예산을 정한다.
+    //    시티투어로 왔다면 **사용자가 고른 값이 아니라 버스가 서 있는 시간**이
+    //    예산이다. 서부산테마 노선은 감천에 60분을 준다 — 90분을 골랐더라도
+    //    60분짜리 코스를 줘야 버스를 놓치지 않는다.
+    int budget = request.availableMinutes;
+    final CityTourRegionInfo? tour = cityTour.forRegion(region.id);
+    if (request.arrivedByCityTour && tour?.freeTime != null) {
+      final CityTourFreeTime ft = tour!.freeTime!;
+      budget = ft.minutes;
+      reasons.add(
+        PlannerReason(
+          kind: PlannerReasonKind.cityTourFreeTime,
+          detail: '${ft.route}/${ft.minutes}',
+          source: cityTour.source,
+        ),
+      );
+    }
+    if (request.weekday != null &&
+        (tour?.isServed ?? false) &&
+        !cityTour.runsOn(request.weekday!)) {
+      reasons.add(
+        PlannerReason(
+          kind: PlannerReasonKind.cityTourClosed,
+          detail: cityTour.closedDays.join(','),
+          source: cityTour.source,
+        ),
+      );
+    }
+
     //    점수 높은 순으로 후보를 넣되, 실제 경로는 지리 순서로 정렬해 걷는 거리를
     //    줄인다. 그 다음 예산을 넘으면 점수 낮은 것부터 뺀다.
     final List<Checkpoint> ranked = List<Checkpoint>.from(reachable)
@@ -123,7 +173,7 @@ class RuleBasedPlanner {
     List<Checkpoint> selected = List<Checkpoint>.from(ranked);
     while (selected.length > 1) {
       final List<Checkpoint> ordered = _orderGeographically(selected);
-      if (_estimateMinutes(ordered) <= request.availableMinutes) {
+      if (_estimateMinutes(ordered) <= budget) {
         break;
       }
       // 점수가 가장 낮은 지점을 뺀다.
@@ -148,7 +198,7 @@ class RuleBasedPlanner {
       0,
       PlannerReason(
         kind: PlannerReasonKind.timeBudget,
-        detail: '${selected.length}/${request.availableMinutes}',
+        detail: '${selected.length}/$budget',
       ),
     );
 
@@ -181,13 +231,17 @@ class RuleBasedPlanner {
     Checkpoint c,
     PlannerRequest request,
     VisitorProfile? profile,
+    Persona? persona,
   ) {
     double score = 1;
 
     // 관심사 태그 일치
     for (final Interest interest in request.interests) {
       final int hits = c.tags.where(interest.tags.contains).length;
-      score += hits * 2.0;
+      // 부산관광공사 페르소나 분석이 관심사별 비중을 준다. 데이터가 없으면
+      // 1.0으로 두어 기존과 같게 동작한다(데이터가 빠져도 코스는 나온다).
+      final double w = persona?.weightFor(interest) ?? 1.0;
+      score += hits * 2.0 * (0.5 + w);
     }
 
     // 공공데이터 방문 성향: 젊은층 비중이 높은 지역이면 사진·전망에 가점,

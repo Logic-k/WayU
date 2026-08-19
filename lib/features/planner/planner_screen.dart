@@ -413,7 +413,26 @@ class _ReasonList extends StatelessWidget {
     PlannerReasonKind.crowdAvoidance => l10n.plannerReasonCrowd(
       int.tryParse(r.detail) ?? 0,
     ),
+    // 아래 셋은 부산관광공사 데이터가 코스에 직접 개입한 자리다.
+    PlannerReasonKind.persona => l10n.plannerReasonPersona(r.detail),
+    PlannerReasonKind.cityTourFreeTime => _cityTourFreeText(r.detail),
+    PlannerReasonKind.cityTourClosed => l10n.plannerReasonCityTourClosed(
+      r.detail.replaceAll(',', ', '),
+    ),
   };
+
+  /// detail은 `노선명/분` 형태다. 형식이 어긋나면 문장을 만들지 않는다.
+  String? _cityTourFreeText(String detail) {
+    final List<String> parts = detail.split('/');
+    if (parts.length != 2) {
+      return null;
+    }
+    final int? minutes = int.tryParse(parts[1]);
+    if (minutes == null) {
+      return null;
+    }
+    return l10n.plannerReasonCityTourFree(parts[0], minutes);
+  }
 
   @override
   Widget build(BuildContext context) {
